@@ -1,6 +1,6 @@
 # Rapport de migration du référentiel
 
-*Généré par `outils/migrer_referentiel.py` le 2026-11-16, à partir de `02_PhaseElaborationOffre_DossierConception_V4_07072026.xlsm`.*
+*Généré par `outils/migrer_referentiel.py` le 2026-12-02, à partir de `02_PhaseElaborationOffre_DossierConception_V4_02122026.xlsm`.*
 
 ## Comptages
 
@@ -41,49 +41,81 @@ Les combinaisons où la formule d'origine renvoie une erreur (`#N/A` : univers s
 
 Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaisons) permet de rejouer ce contrôle dans Excel avec la macro `TesterMoteur`.
 
-## Changements par rapport à la version précédente (version 3)
+## Changements par rapport à la version précédente (version 4)
 
-### Questions modifiées (10)
+### Questions modifiées (48)
 
-- El183j : choix
-- El186 : choix
-- El222 : choix
-- El184 : choix
-- El488 : choix
-- El183e : choix
-- El137 : choix
+- El199c : libelle
+- El211 : choix
+- El98 : libelle
+- El185 : libelle
 - El510c : choix
-- El270 : choix
-- El224d : choix
+- El30 : libelle
+- El73 : choix
+- El78b : libelle
+- El78m : libelle
+- El313b : libelle
+- El270 : libelle
+- El103 : choix
+- El110 : libelle
+- El311 : choix
+- El210 : libelle
+- El220 : choix
+- El125 : libelle
+- El87c : libelle
+- El335f : choix
+- El192 : libelle
+- El260f : libelle
+- El78l : choix
+- El90 : libelle
+- El271b : libelle
+- El86 : libelle
+- El178 : libelle
+- El191 : libelle
+- El327 : choix
+- El73d : libelle
+- El84e : libelle
+- El320 : libelle
+- El78f : libelle
+- El319 : libelle
+- El84c : choix
+- El132 : choix
+- El84b : choix
+- El310 : libelle
+- El73e : libelle
+- El24 : libelle
+- El84 : libelle
+- El223d : libelle
+- El324 : libelle
+- El187 : libelle
+- El173 : choix
+- El163 : choix
+- El498 : libelle
+- El263 : choix
+- El335h : choix
+
+### Standards modifiés (4)
+
+- El263 / D Non_standardisé : «  » → «  » (niveau Sp → E)
+- El263 / E  : « Non, les données personnelles n'ont pas vocation à transiter » → « Non, les données personnelles n'ont pas vocation à transiter »
+- El311 / U Services_aux_batiments : « Non, absence de remsie sur catalogue » → « Non, absence de remise sur catalogue »
+- El311 / U Services_aux_occupants : « Non, absence de remsie sur catalogue » → « Non, absence de remise sur catalogue »
 
 
 ## Anomalies et choix faits pendant la migration
 
-### Liste retenue différente du texte « Choix de réponse » (77)
+### Liste retenue différente du texte « Choix de réponse » (49)
 
 - El0a (liste nommée ListeEl0a retenue)
-- El30 (liste nommée ListeEl30 retenue)
 - El30b (liste déroulante retenue)
-- El302 (liste déroulante retenue)
-- El511 (liste déroulante retenue)
-- El59 (liste nommée ListeEl59 retenue)
-- El500c (liste nommée ListeEl500c retenue)
 - El60b (liste nommée ListeEl60b retenue)
-- El60c (liste nommée ListeEl60c retenue)
 - El69 (liste déroulante retenue)
 - El70 (liste déroulante retenue)
 - El71 (liste déroulante retenue)
-- El73 (liste nommée ListeEl73 retenue)
-- El77 (liste déroulante retenue)
-- El78l (liste déroulante retenue)
 - El81b (liste déroulante retenue)
-- El82 (liste déroulante retenue)
-- El107 (liste nommée ListeEl107 retenue)
 - El111 (liste nommée ListeEl111 retenue)
 - El114 (liste nommée ListeEl114 retenue)
-- El123 (liste nommée ListeEl123 retenue)
 - El142 (liste déroulante retenue)
-- El132 (liste déroulante retenue)
 - El132b (liste nommée ListeEl132b retenue)
 - El138 (liste déroulante retenue)
 - El179 (liste nommée ListeEl179 retenue)
@@ -98,37 +130,23 @@ Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaiso
 - El377 (liste nommée ListeEl377 retenue)
 - El5c (liste déroulante retenue)
 - El5e (liste déroulante retenue)
-- El103 (liste nommée ListeEl103 retenue)
-- El493 (liste nommée ListeEl493 retenue)
 - El151b (liste déroulante retenue)
 - El152 (liste déroulante retenue)
-- El494 (liste déroulante retenue)
 - El152b (liste déroulante retenue)
-- El494b (liste déroulante retenue)
 - El161c (liste déroulante retenue)
-- El163 (liste déroulante retenue)
 - El206b (liste nommée ListeEl206b retenue)
-- El199b (liste déroulante retenue)
 - El268 (liste déroulante retenue)
 - El308 (liste nommée ListeEl308 retenue)
-- El220 (liste nommée ListeEl220 retenue)
 - El224a (liste déroulante retenue)
 - El224c (liste déroulante retenue)
 - El314 (liste déroulante retenue)
-- El316 (liste nommée ListeEl316 retenue)
 - El316a (liste déroulante retenue)
 - El506a (liste déroulante retenue)
 - El510a (liste déroulante retenue)
-- El321 (liste déroulante retenue)
 - El327 (liste nommée ListeEl327 retenue)
-- El328 (liste déroulante retenue)
 - El271 (liste nommée ListeEl271 retenue)
-- El173 (liste nommée ListeEl173 retenue)
 - El332 (liste nommée ListeEl332 retenue)
-- El343 (liste nommée ListeEl343 retenue)
-- El258c (liste déroulante retenue)
 - El260a (liste déroulante retenue)
-- El260b (liste déroulante retenue)
 - El260g (liste déroulante retenue)
 - El339c (liste déroulante retenue)
 - El352 (liste déroulante retenue)
@@ -137,7 +155,6 @@ Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaiso
 - El35 (liste nommée ListeEl35 retenue)
 - El361 (liste nommée ListeEl361 retenue)
 - El334 (liste nommée ListeEl334 retenue)
-- El335f (liste déroulante retenue)
 
 ### Mode de réponse uniformisé (espaces, tiret) (188)
 
@@ -349,10 +366,6 @@ Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaiso
 - El260g / el260g
 - El260h / el260h
 
-### Choix repris de la colonne « Choix de réponse » (ni liste déroulante, ni liste nommée) (1)
-
-- El325
-
 ### Niveau de standard écrit en minuscules (uniformisé) (4)
 
 - El328b / DAG_SOFI : sp
@@ -360,12 +373,11 @@ Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaiso
 - El328b / Non_standardisé : sp
 - El33b / DAV : sp
 
-### Condition : critère absent des choix de la question mère (la fille ne peut jamais s'afficher par une liste) (4)
+### Condition : critère absent des choix de la question mère (la fille ne peut jamais s'afficher par une liste) (3)
 
 - El174 ← El164a = « Oui »
 - El353b ← El353 <> « Oui. Niveau minimal imposé »
 - El361b ← El361 <> « Guide de vente  »
-- El73b ← El73 <> « autre »
 
 ### Condition : identifiant écrit différemment (majuscules) (3)
 

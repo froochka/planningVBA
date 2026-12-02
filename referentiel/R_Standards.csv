@@ -2286,13 +2286,13 @@ El200;D;DAG_SOFI;E;
 El200;D;DAI;E;
 El200;D;DS;E;
 El200;D;Non_standardisé;E;
-El263;E;;;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP
+El263;E;;;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP
 El263;D;DAV;E;
 El263;D;DAG_Mobilier_scolaire_et_Equipement_general;E;
 El263;D;DAG_SOFI;E;
 El263;D;DAI;E;
 El263;D;DS;Sp;
-El263;D;Non_standardisé;Sp;
+El263;D;Non_standardisé;E;
 El264;D;DAV;Sp;
 El264;D;DAG_Mobilier_scolaire_et_Equipement_general;Sp;
 El264;D;DAG_SOFI;Sp;
@@ -2540,8 +2540,8 @@ El311;D;DAG_SOFI;U;
 El311;D;DAI;U;
 El311;D;DS;D;Oui, remise sur catalogue exigée
 El311;D;Non_standardisé;Sp;
-El311;U;Services_aux_batiments;;Non, absence de remsie sur catalogue
-El311;U;Services_aux_occupants;;Non, absence de remsie sur catalogue
+El311;U;Services_aux_batiments;;Non, absence de remise sur catalogue
+El311;U;Services_aux_occupants;;Non, absence de remise sur catalogue
 El311;U;Offres_Financieres;;Non concerné pour la direction/univers
 El311;U;Copieurs;;Non, absence de remise sur catalogue
 El311;U;Telecom;;Non, absence de remise sur catalogue

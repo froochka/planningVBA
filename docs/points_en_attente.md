@@ -46,7 +46,7 @@ Hors périmètre (feuilles non reprises dans SGO) : 10-Entreprises sourcées, 10
 - [ ] 10 : liens vers les autres onglets (cartographie ORECA, annexes) : à cadrer avec les annexes.
 - [x] 12 : bouton « Agrandir » sous la réponse texte et la justification (16/11/2026).
 - [x] 14a : liste des choix « maison », les choix longs passent à la ligne (16/11/2026).
-- [ ] 14b : « Autres » absent de la liste nommée ListeEl73 de l'outil d'origine (la colonne « Choix de réponse » l'a) : condition El73b impossible ; correction du référentiel à valider par le CDP.
+- [x] 14b : « Autres » ajouté aux choix de El73 (02/12/2026 : liste déroulante du classeur du CDP, lue correctement ; référentiel version 4).
 - [x] 15 : « Valider et suivante » supprimé ; Question précédente / suivante / suivante à traiter / Non concerné sous la réponse (décision du CDP, 25/11/2026).
 - [x] 16 : El222 corrigé (deux listes déroulantes se chevauchaient dans l'outil d'origine ; la plus précise est retenue) ; 9 autres questions corrigées au passage. Référentiel version 3 (16/11/2026).
 
@@ -63,7 +63,13 @@ Hors périmètre (feuilles non reprises dans SGO) : 10-Entreprises sourcées, 10
 - [x] Boutons sous la réponse, « Valider et suivante » et « Rétablir les standards du sous-thème » supprimés.
 - [ ] Légende « non concerné (réponse) » à supprimer, et réponse « Non concerné » de l'acheteur affichée grisée avec ⊘, mais modifiable : proposition faite, à valider.
 - [ ] Atelier : questions avec un lien vers un autre onglet Excel (cartographie ORECA, annexes).
-- [ ] El73 : « Autres » absent (correction du référentiel à valider par le CDP).
+- [x] El73 : « Autres » présent (02/12/2026, référentiel version 4).
 - [ ] Chapitre 05 Garantie (El445) : la matrice dit « Non, ce chapitre est non applicable » pour **tous** les univers DAI ; en 0.9 le chapitre est fermé par défaut et s'ouvre si l'acheteur répond « Oui » à El445. Question au CDP : est-ce le comportement voulu, ou faut-il corriger la matrice (El445 = « Oui » par défaut pour DAI / Matériel et Prestations) ?
 - [ ] Bloc « Justification » : quand le texte est effacé après retour au standard, il reste visible jusqu'à l'action suivante (choix de l'utilisateur, 25/11/2026). Option possible si le CDP le demande : le masquer dès qu'on quitte la zone.
 - [ ] PreparerVersionTest : comparer la version du référentiel du classeur (R_Version) à celle de `referentiel\R_Version.csv` et refuser de générer la copie si elles diffèrent (copie CDP du 25/11 générée avec le référentiel version 1).
+
+## Corrections du CDP du 02/12/2026 (« DCO-Corrections_02122026.xlsx », classeur d'origine du 02/12)
+
+- [x] Référentiel version 4 généré depuis le classeur du 02/12 (60 711 comparaisons, 0 écart) : 48 questions et 4 standards modifiés (coquilles, listes de choix El132, El220, El84b, El84c, El327…, El263 Non_standardisé, El510c en texte libre).
+- [x] Script de migration : lecture des listes déroulantes enregistrées par les versions récentes d'Excel (liste avec guillemets : El132 ; liste renvoyant à une autre feuille : El73), et des directions repérées par leur titre « Direction Achats » (une ligne avait été insérée au-dessus).
+- [ ] Information au CDP (rien à corriger côté SGO) : la liste nommée `ListeEl132` du classeur d'origine pointe encore sur les choix d'El327 ; SGO utilise la liste déroulante de la cellule, qui est juste.

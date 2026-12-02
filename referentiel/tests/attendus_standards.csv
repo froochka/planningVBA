@@ -225,7 +225,7 @@ DAV;VI;El199;Sp;;10 - Détail lots;Spécifique Offre;
 DAV;VI;El199b;E;30% du bon de commande HT;30% du bon de commande HT;Conforme au standard;
 DAV;VI;El199c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAV;VI;El200;E;Non, absence de clause de performance;Non, absence de clause de performance;Conforme au standard;
-DAV;VI;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Conforme au standard;
+DAV;VI;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Conforme au standard;
 DAV;VI;El264;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAV;VI;El490;Sp;;;Renseigner la réponse DCO;
 DAV;VI;El265;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
@@ -638,7 +638,7 @@ DAI;Logiciels;El199;Sp;;10 - Détail lots;Spécifique Offre;
 DAI;Logiciels;El199b;E;30% du bon de commande HT;30% du bon de commande HT;Conforme au standard;
 DAI;Logiciels;El199c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAI;Logiciels;El200;E;Non, absence de clause de performance;Non, absence de clause de performance;Conforme au standard;
-DAI;Logiciels;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Conforme au standard;
+DAI;Logiciels;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Conforme au standard;
 DAI;Logiciels;El264;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAI;Logiciels;El490;Sp;;;Renseigner la réponse DCO;
 DAI;Logiciels;El265;D;Non, absence d'analyse d'impact par le RGPD;Non, absence d'analyse d'impact par le RGPD;Conforme au standard;Non concerné pour l'offre
@@ -1464,7 +1464,7 @@ DAG_SOFI;Services_aux_batiments;El199;Sp;;10 - Détail lots;Spécifique Offre;
 DAG_SOFI;Services_aux_batiments;El199b;E;30% du bon de commande HT;30% du bon de commande HT;Conforme au standard;
 DAG_SOFI;Services_aux_batiments;El199c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_SOFI;Services_aux_batiments;El200;E;Non, absence de clause de performance;Non, absence de clause de performance;Conforme au standard;
-DAG_SOFI;Services_aux_batiments;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Conforme au standard;
+DAG_SOFI;Services_aux_batiments;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Conforme au standard;
 DAG_SOFI;Services_aux_batiments;El264;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_SOFI;Services_aux_batiments;El490;U;Non, le traitement des données personnelles ne concernent pas les données sensibles, personnes vulnérables, à usage innovant;Non, le traitement des données personnelles ne concernent pas les données sensibles, personnes vulnérables, à usage innovant;Conforme au standard;
 DAG_SOFI;Services_aux_batiments;El265;D;Non, absence d'analyse d'impact par le RGPD;Non, absence d'analyse d'impact par le RGPD;Conforme au standard;Non concerné pour l'offre
@@ -1489,7 +1489,7 @@ DAG_SOFI;Services_aux_batiments;El224a;Sp;;;Renseigner la réponse DCO;Non conce
 DAG_SOFI;Services_aux_batiments;El224b;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_SOFI;Services_aux_batiments;El224c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_SOFI;Services_aux_batiments;El224d;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
-DAG_SOFI;Services_aux_batiments;El311;U;Non, absence de remsie sur catalogue;Non, absence de remsie sur catalogue;Conforme au standard;
+DAG_SOFI;Services_aux_batiments;El311;U;Non, absence de remise sur catalogue;Non, absence de remise sur catalogue;Conforme au standard;
 DAG_SOFI;Services_aux_batiments;El312;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_SOFI;Services_aux_batiments;El313;D;Oui, les frais couvrent l'hébergement, le transport et la restauration;Oui, les frais couvrent l'hébergement, le transport et la restauration;Conforme au standard;
 DAG_SOFI;Services_aux_batiments;El314;D;Inclus dans les prix;Inclus dans les prix;Conforme au standard;
@@ -1877,7 +1877,7 @@ DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El199;Sp;;10 - Dé
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El199b;E;30% du bon de commande HT;30% du bon de commande HT;Conforme au standard;
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El199c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El200;E;Non, absence de clause de performance;Non, absence de clause de performance;Conforme au standard;
-DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intgérer le SI de l'UGAP;Conforme au standard;
+DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Conforme au standard;
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El264;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El490;Sp;;;Renseigner la réponse DCO;
 DAG_Mobilier_scolaire_et_Equipement_general;Mobilier_scolaire;El265;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
@@ -2290,7 +2290,7 @@ Non_standardisé;Non_standardisé;El199;Sp;;10 - Détail lots;Spécifique Offre;
 Non_standardisé;Non_standardisé;El199b;;;;Standards incomplets pour cette question, contacter votre administrateur!;
 Non_standardisé;Non_standardisé;El199c;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 Non_standardisé;Non_standardisé;El200;E;Non, absence de clause de performance;Non, absence de clause de performance;Conforme au standard;
-Non_standardisé;Non_standardisé;El263;Sp;;;Renseigner la réponse DCO;
+Non_standardisé;Non_standardisé;El263;E;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Non, les données personnelles n'ont pas vocation à transiter/intégrer le SI de l'UGAP;Conforme au standard;
 Non_standardisé;Non_standardisé;El264;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre
 Non_standardisé;Non_standardisé;El490;Sp;;;Renseigner la réponse DCO;
 Non_standardisé;Non_standardisé;El265;Sp;;;Renseigner la réponse DCO;Non concerné pour l'offre

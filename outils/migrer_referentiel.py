@@ -21,9 +21,12 @@ séparateur « ; », champs entre guillemets si besoin.
 """
 import csv
 import datetime
+import io
 import os
 import re
 import sys
+import zipfile
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 
 import openpyxl
@@ -63,6 +66,72 @@ def norm_mode(m):
 
 
 # --------------------------------------------------------------------------
+# Listes déroulantes (validations) lues directement dans le fichier
+# --------------------------------------------------------------------------
+# openpyxl ne lit que la forme ancienne des validations. Excel en écrit deux
+# autres, qu'il faut lire soi-même (02/12/2026) :
+#  - liste dont un choix contient une virgule, saisie entre guillemets
+#    (El132 : "A échéance (mensuelle, trimestrielle, annuelle)") : élément
+#    <x12ac:list> dans <mc:AlternateContent> ;
+#  - liste qui renvoie à une autre feuille (El73 : '120-REF Listes'!$BA$2:$BA$8) :
+#    élément <x14:dataValidation> dans <extLst>.
+NS = {
+    "m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+    "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+    "mc": "http://schemas.openxmlformats.org/markup-compatibility/2006",
+    "x12ac": "http://schemas.microsoft.com/office/spreadsheetml/2011/1/ac",
+    "x14": "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main",
+    "xm": "http://schemas.microsoft.com/office/excel/2006/main",
+}
+
+
+def chemin_feuille(z, nom):
+    """Chemin, dans le zip, du XML de la feuille nommée `nom`."""
+    wbx = ET.fromstring(z.read("xl/workbook.xml"))
+    rid = None
+    for f in wbx.find("m:sheets", NS):
+        if f.get("name") == nom:
+            rid = f.get("{%s}id" % NS["r"])
+    rels = ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))
+    for rel in rels:
+        if rel.get("Id") == rid:
+            cible = rel.get("Target").lstrip("/")
+            return cible if cible.startswith("xl/") else "xl/" + cible
+    raise KeyError(nom)
+
+
+def liste_entre_guillemets(texte):
+    """« a,"b, c", d » -> ["a", "b, c", "d"] (règles des listes d'Excel)."""
+    return [x.strip() for x in next(csv.reader(io.StringIO(texte), skipinitialspace=True)) if x.strip()]
+
+
+def validations_listes(classeur, nom_feuille):
+    """[(sqref, source)] des validations de type liste de la feuille : source est
+    une formule (texte) ou, pour <x12ac:list>, la liste des choix (list)."""
+    res = []
+    with zipfile.ZipFile(classeur) as z:
+        racine = ET.fromstring(z.read(chemin_feuille(z, nom_feuille)))
+    dvs = racine.find("m:dataValidations", NS)
+    for dv in (dvs if dvs is not None else []):
+        if dv.get("type") != "list":
+            continue
+        x12 = dv.find(".//x12ac:list", NS)
+        f1 = dv.find(".//m:formula1", NS)
+        if x12 is not None and x12.text:
+            res.append((dv.get("sqref", ""), liste_entre_guillemets(x12.text)))
+        elif f1 is not None and f1.text:
+            res.append((dv.get("sqref", ""), f1.text))
+    for dv in racine.iter("{%s}dataValidation" % NS["x14"]):
+        if dv.get("type") != "list":
+            continue
+        f = dv.find("x14:formula1/xm:f", NS)
+        sq = dv.find("xm:sqref", NS)
+        if f is not None and f.text and sq is not None and sq.text:
+            res.append((sq.text, f.text))
+    return res
+
+
+# --------------------------------------------------------------------------
 # Lecture
 # --------------------------------------------------------------------------
 def lire(classeur):
@@ -79,24 +148,31 @@ def lire(classeur):
     # Quand deux listes se chevauchent sur une cellule (El222 : « sur devis, en
     # pourcentage » sur I297 seule, et « Oui,Non » sur I296:I297), on garde celle
     # dont la plage est la plus petite, la plus précise (16/11/2026)
-    ws = wb_f["3-Elaboration.O"]
     dv_par_ligne, taille = {}, {}
-    for dv in ws.data_validations.dataValidation:
-        if dv.type != "list" or not dv.formula1:
-            continue
-        for rng in str(dv.sqref).split():
+    for sqref, source in validations_listes(classeur, "3-Elaboration.O"):
+        for rng in str(sqref).split():
             m = re.match(r"I(\d+)(?::I(\d+))?$", rng)
             if m:
                 a = int(m.group(1)); b = int(m.group(2) or a)
                 for i in range(a, b + 1):
                     if i not in taille or (b - a) < taille[i]:
-                        dv_par_ligne[i] = dv.formula1
+                        dv_par_ligne[i] = source
                         taille[i] = b - a
 
     def resoudre(formule):
+        if isinstance(formule, list):                 # liste lue dans <x12ac:list>
+            return formule
         f = formule.strip()
         if f.startswith('"'):
             return [x.strip() for x in f.strip('"').split(",") if x.strip()]
+        # Renvoi direct vers une plage d'une autre feuille : 'Feuille'!$A$1:$A$9
+        m = re.match(r"^=?'?([^'!]+)'?!\$?([A-Z]+)\$?(\d+)(?::\$?([A-Z]+)\$?(\d+))?$", f)
+        if m and m.group(1) in wb_f.sheetnames:
+            adr = m.group(2) + m.group(3) + (":" + m.group(4) + m.group(5) if m.group(4) else "")
+            cells = wb_f[m.group(1)][adr]
+            if not isinstance(cells, tuple):
+                cells = ((cells,),)
+            return [txt(c.value).strip() for ligne in cells for c in ligne if txt(c.value).strip()]
         nom = f.lstrip("=")
         if nom in wb_f.defined_names:
             dest = list(wb_f.defined_names[nom].destinations)
@@ -117,12 +193,18 @@ def lire(classeur):
     resoudre.noms = {n.lower(): n for n in wb_f.defined_names.keys()}
 
     # Directions d'achat (page de garde) et standards de direction
+    # Directions et standards de direction : bloc dont le titre « Direction Achats »
+    # est en colonne C de 120-REF Listes (sa position peut changer : une ligne a
+    # été insérée au-dessus dans le classeur du 02/12/2026)
+    debut = next((r for r in range(1, listes.max_row + 1)
+                  if txt(listes.cell(r, 3).value).strip().lower() == "direction achats"), 54) + 1
+    lignes_dir = range(debut, debut + 10)
     directions_achat = []
-    for r in range(55, 62):
+    for r in lignes_dir:
         code = txt(listes.cell(r, 2).value).strip()
         if code:
             directions_achat.append((code, txt(listes.cell(r, 3).value).strip()))
-    standards_direction = [txt(listes.cell(r, 4).value).strip() for r in range(55, 62)
+    standards_direction = [txt(listes.cell(r, 4).value).strip() for r in lignes_dir
                            if txt(listes.cell(r, 4).value).strip()]
     return elab, std, par, ref, dv_par_ligne, resoudre, directions_achat, standards_direction
 

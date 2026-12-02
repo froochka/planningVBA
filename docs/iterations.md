@@ -168,6 +168,11 @@ Modifications dans `src/Maquette_Ecrans.bas` (même mode de test : `MaquetteEcra
 - **Restent** (voir `docs/points_en_attente.md`) : n° 4, 10, 14b, 15.
 - **17/11/2026** : le bloc « Justification de la dérogation » n'apparaît plus qu'en cas de dérogation au standard, ou si un texte a déjà été saisi (mention « plus nécessaire : la réponse est conforme ») ; il apparaît et disparaît sur place pendant la saisie. Proposition faite plus tôt à l'utilisateur, restée sans réponse et oubliée : désormais, ce type de proposition est noté dans `docs/points_en_attente.md`.
 
+## Corrections du CDP du 02/12/2026 (« DCO-Corrections_02122026.xlsx », 80 lignes)
+- **Référentiel version 4**, généré depuis le classeur d'origine mis à jour par le CDP : 48 questions et 4 standards modifiés ; équivalence avec les formules d'origine : 60 711 comparaisons, 0 écart.
+- **Script de migration corrigé** : il lit maintenant les deux formes récentes de listes déroulantes d'Excel (liste avec guillemets, El132 ; liste vers une autre feuille, El73 qui gagne « Autres »), et repère le bloc des directions par son titre (Non_standardisé était perdu après l'insertion d'une ligne).
+- Lignes du fichier « ADMIN » (mise en forme, colonne H) : sans effet sur SGO ; lignes hors outil (mot de passe, autres onglets) : non reprises.
+
 ## Prochaines itérations (indicatif)
 | N° | Contenu |
 |---|---|
