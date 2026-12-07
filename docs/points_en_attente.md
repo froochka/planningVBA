@@ -75,3 +75,10 @@ Hors périmètre (feuilles non reprises dans SGO) : 10-Entreprises sourcées, 10
 - [ ] Réserves envoyées au CDP dans « DCO-Corrections_02122026_retour FL.xlsx » (02/12/2026), en attente de réponse. Standards qui ne correspondent à aucun choix (réponse jamais conforme) : El103 Mobilier_scolaire (« Indeminité ») ; El311 BureauWEB ; El82 VL, BureauWEB, GAUSS ; El181b Logiciels (« à distance ») ; El493, El494 et El152b Services_aux_batiments (« Terme échu » et « mensuelle » inversés ?) ; El343 Offres_Financieres et Laboratoire. Coquilles restantes : El125 « dématerialisation », El181b « bénéficiare », El339c « Non absence ». Question : garder « Non concerné pour l'offre » dans les listes d'El370, El152, El152b, El327 ?
 - [ ] Version de test 0.10 : à faire **après le point avec le CDP du lundi 07/12/2026** (validation des réserves du retour FL). Si le CDP corrige son classeur, refaire d'abord la migration (référentiel version 5), puis passer VERSION_TEST à « 0.10 ».
 - [ ] Information au CDP (rien à corriger côté SGO) : la liste nommée `ListeEl132` du classeur d'origine pointe encore sur les choix d'El327 ; SGO utilise la liste déroulante de la cellule, qui est juste.
+
+## Remarques du CDP sur la version 0.9 (« REMARQUES_TEST_DCO_V9.docx », 07/12/2026)
+
+Points listés au fur et à mesure de leur examen avec l'utilisateur.
+
+- [ ] 1 (programme) : questions renseignées dans une annexe : « Cette question se renseigne dans l'annexe… » devient « Cette réponse se renseigne dans l'annexe… » (`src/frmSaisie.frm`, un seul texte pour toutes ces questions).
+- [ ] 2 (classeur du CDP) : El71, « AC-Bons de commande » en double. Origine : cellule K93 de « 120-REF Listes » (liste nommée ListeEl71 = K93:K95) ; la colonne H indique « AC-Marchés subséquents » à cette place. Conséquence : le choix « AC-Marchés subséquents » seul n'existe pas, et les questions El78c, El78e, El78h, El78i, El78j (condition « contient Marchés subséquents ») ne s'affichent que pour le choix mixte. À corriger par le CDP en K93, puis nouvelle migration.
