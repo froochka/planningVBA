@@ -22,12 +22,12 @@ Public Sub TesterMoteur()
     debut = Timer
     If SaisieDejaOuverte() Then Exit Sub             ' le test recharge le référentiel
     If Not ReferentielPresent() Then
-        MsgBox "Lancez d'abord ImporterReferentiel.", vbExclamation, "SGO"
+        MsgBox "Lancez d'abord ImporterReferentiel.", vbExclamation, "DCO"
         Exit Sub
     End If
     chemin = ThisWorkbook.Path & "\referentiel\tests\attendus_standards.csv"
     If Dir(chemin) = "" Then
-        MsgBox "Fichier introuvable : " & chemin, vbExclamation, "SGO"
+        MsgBox "Fichier introuvable : " & chemin, vbExclamation, "DCO"
         Exit Sub
     End If
     Application.ScreenUpdating = False
@@ -95,7 +95,14 @@ Public Sub TesterMoteur()
     Verifier "conformité", "contient", "-", CONF_CONFORME, CalculerConformite("E", "Oui", "Oui, avec réserve", "Liste choix unique", "")
     Verifier "conformité", "égal strict", "-", CONF_NON_CONFORME, CalculerConformite("E", "Oui", "Oui, avec réserve", "Liste choix unique", "=")
     Verifier "conformité", "Sp renseigné", "-", CONF_SPECIFIQUE, CalculerConformite("Sp", "", "texte", "Texte", "")
-    Verifier "conformité", "Non concerné, standard non vide", "-", CONF_NON_CONFORME, CalculerConformite("E", "Oui", NC_OFFRE, "Texte", "")
+    ' Décision du 07/12/2026 (remarques V9 n° 4 et 7) : « Non concerné » de l'acheteur
+    Verifier "conformité", "Non concerné, standard non vide", "-", CONF_NON_CONCERNE, CalculerConformite("E", "Oui", NC_OFFRE, "Texte", "")
+    Verifier "conformité", "Non concerné, question spécifique", "-", CONF_NON_CONCERNE, CalculerConformite("Sp", "", NC_OFFRE, "Liste choix unique", "")
+    ' Remarque V9 n° 5 : pourcentages comparés en nombres
+    Verifier "conformité", "pourcentage égal", "-", CONF_CONFORME, CalculerConformite("U", "60%", "60 %", "Liste de choix ou texte", "")
+    Verifier "conformité", "pourcentage contenant le standard", "-", CONF_NON_CONFORME, CalculerConformite("U", "60%", "160%", "Liste de choix ou texte", "")
+    Verifier "saisie", "pourcentage 33,5", "-", "33,5%", NormaliserPourcentage("33,5")
+    Verifier "saisie", "pourcentage hors bornes", "-", "", NormaliserPourcentage("160")
     Verifier "conformité", "standard non applicable", "-", CONF_NON_CONCERNE, CalculerConformite("D", "Oui", MSG_STANDARD_NON_APPLICABLE, "Texte", "=")
     Set q = New cQuestionSGO
     q.Niveau = "Sp": q.Reponse = "x": q.Conformite = CONF_SPECIFIQUE
@@ -116,7 +123,7 @@ Public Sub TesterMoteur()
     MsgBox nbTests & " vérifications, " & nbEcarts & " écart(s)." & vbCrLf & _
            "Durée : " & Format$(Timer - debut, "0.0") & " s" & _
            IIf(nbEcarts > 0, vbCrLf & vbCrLf & "Détail dans la feuille T_Resultats.", ""), _
-           IIf(nbEcarts = 0, vbInformation, vbExclamation), "SGO - Tests du moteur"
+           IIf(nbEcarts = 0, vbInformation, vbExclamation), "DCO - Tests du moteur"
 End Sub
 
 Private Sub Verifier(test As String, contexte As String, question As String, ByVal attendu As String, ByVal obtenu As String)

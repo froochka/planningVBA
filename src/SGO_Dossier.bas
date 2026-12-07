@@ -82,7 +82,7 @@ Public Function CreerDossier(ByVal chemin As String, valeurs As Object) As Boole
 erreur:
     Application.DisplayAlerts = True
     Application.ScreenUpdating = True
-    MsgBox "Création du DCO impossible : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Création du DCO impossible : " & Err.Description, vbExclamation, "DCO"
 End Function
 
 Public Function OuvrirDossier(ByVal chemin As String) As Boolean
@@ -94,7 +94,7 @@ Public Function OuvrirDossier(ByVal chemin As String) As Boolean
     On Error GoTo erreur
     If wb Is Nothing Then Set wb = Workbooks.Open(chemin)
     If Not EstDossierSGO(wb) Then
-        MsgBox "Ce classeur n'est pas un DCO créé avec l'outil SGO.", vbExclamation, "SGO"
+        MsgBox "Ce classeur n'est pas un DCO créé avec l'outil DCO.", vbExclamation, "DCO"
         Exit Function
     End If
     wb.Windows(1).Visible = True                      ' au cas où il aurait été enregistré masqué (version 0.8)
@@ -107,7 +107,7 @@ Public Function OuvrirDossier(ByVal chemin As String) As Boolean
     Exit Function
 erreur:
     Application.ScreenUpdating = True
-    MsgBox "Ouverture du DCO impossible : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Ouverture du DCO impossible : " & Err.Description, vbExclamation, "DCO"
 End Function
 
 Public Function DossierOuvert() As Boolean
@@ -198,7 +198,7 @@ Private Sub ConstruireAccueil(wb As Workbook)
     End With
     ws.Range("B2").Value = "Dossier de conception de l'offre (DCO)"
     ws.Range("B2").Font.Size = 18: ws.Range("B2").Font.Bold = True
-    ws.Range("B3").Value = "Élaboration de l'offre · outil SGO"
+    ws.Range("B3").Value = "Élaboration de l'offre · outil DCO"
     ws.Range("B3").Font.Color = RGB(200, 216, 234)
     ws.Range("B5:B9").Value = Application.WorksheetFunction.Transpose(Array("Offre", "Direction achat", _
                                   "Standards", "Avancement", "Dernière modification"))
@@ -210,9 +210,9 @@ Private Sub ConstruireAccueil(wb As Workbook)
     End With
     ws.Range("B11:B14").Borders(xlEdgeLeft).Color = RGB(214, 158, 0)
     ws.Range("B11:B14").Borders(xlEdgeLeft).Weight = xlThick
-    ws.Range("B11").Value = "Ce fichier s'ouvre avec l'outil SGO."
+    ws.Range("B11").Value = "Ce fichier s'ouvre avec l'outil DCO."
     ws.Range("B11").Font.Bold = True: ws.Range("B11").Font.Size = 13
-    ws.Range("B12").Value = "Dans l'outil SGO : « Ouvrir un DCO existant », puis choisissez ce fichier."
+    ws.Range("B12").Value = "Dans l'outil DCO : « Ouvrir un DCO existant », puis choisissez ce fichier."
     ws.Range("B13").Value = "Ses données sont protégées : seules les modifications faites dans l'outil sont prises en compte."
     ws.Range("B14").Value = "Pour lire ou diffuser le DCO, utilisez les exports de l'outil (PDF, HTML)."
     ws.Range("B12:B14").Font.Color = RGB(80, 70, 40)

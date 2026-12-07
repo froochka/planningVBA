@@ -24,7 +24,7 @@ Public Sub PreparerVersionTest()
         manque = manque & vbCrLf & "- les formulaires frmGarde et frmSaisie (lancez CreerFormulairesSGO puis ImporterVBA)"
     End If
     If manque <> "" Then
-        MsgBox "La version de test ne peut pas être préparée. Il manque :" & manque, vbExclamation, "SGO"
+        MsgBox "La version de test ne peut pas être préparée. Il manque :" & manque, vbExclamation, "DCO"
         Exit Sub
     End If
     On Error Resume Next
@@ -43,20 +43,20 @@ Public Sub PreparerVersionTest()
     ThisWorkbook.Worksheets(FEUILLE_DEMARRER).Activate
     Application.ScreenUpdating = True
 
-    chemin = Application.GetSaveAsFilename(InitialFileName:="SGO_test_CDP_v" & VERSION_TEST & ".xlsm", _
+    chemin = Application.GetSaveAsFilename(InitialFileName:="DCO_test_CDP_v" & VERSION_TEST & ".xlsm", _
                 FileFilter:="Classeur Excel prenant en charge les macros (*.xlsm), *.xlsm", _
                 Title:="Enregistrer la version de test (hors du dossier Git)")
     If VarType(chemin) = vbBoolean Then
-        MsgBox "Page « Démarrer » créée. Aucune copie enregistrée.", vbInformation, "SGO"
+        MsgBox "Page « Démarrer » créée. Aucune copie enregistrée.", vbInformation, "DCO"
         Exit Sub
     End If
     ThisWorkbook.SaveCopyAs CStr(chemin)
     MsgBox "Version de test enregistrée :" & vbCrLf & chemin & vbCrLf & vbCrLf & _
-           "Envoyez-la au chef de projet avec la fiche docs/fiche_test_CDP.pdf.", vbInformation, "SGO"
+           "Envoyez-la au chef de projet avec la fiche docs/fiche_test_CDP.pdf.", vbInformation, "DCO"
     Exit Sub
 erreur:
     Application.ScreenUpdating = True
-    MsgBox "Préparation impossible : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Préparation impossible : " & Err.Description, vbExclamation, "DCO"
 End Sub
 
 Private Function FormulaireExiste(ByVal nom As String) As Boolean
@@ -90,7 +90,7 @@ Private Sub ConstruireDemarrer(ByVal versionRef As String)
         .Interior.Color = RGB(22, 54, 92)
         .Font.Color = RGB(255, 255, 255)
     End With
-    ws.Range("B2").Value = "SGO · Dossier de conception de l'offre (DCO)"
+    ws.Range("B2").Value = "Dossier de conception de l'offre (DCO)"
     ws.Range("B2").Font.Size = 18: ws.Range("B2").Font.Bold = True
     ws.Range("J2").Value = "Version de test " & VERSION_TEST
     ws.Range("J2").Font.Color = RGB(200, 216, 234)

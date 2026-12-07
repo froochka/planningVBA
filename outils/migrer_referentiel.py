@@ -59,6 +59,15 @@ def txt(v):
     return str(v)
 
 
+def txt_cellule(c):
+    """Comme txt(), en gardant le format pourcentage de la cellule (El161c :
+    0.6 au format 0% -> « 60% », remarque V9 n° 5 du CDP, 07/12/2026)."""
+    v = c.value
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and "%" in (c.number_format or ""):
+        return f"{v * 100:.10g}%"
+    return txt(v)
+
+
 def norm_mode(m):
     m = re.sub(r"\s+", " ", m).strip()
     m = re.sub(r"^Annexe 10\s*-\s*", "Annexe 10 - ", m)
@@ -139,7 +148,7 @@ def lire(classeur):
     wb_f = openpyxl.load_workbook(classeur, read_only=False, data_only=True)
 
     elab = [tuple(txt(c) for c in r) for r in wb_v["3-Elaboration.O"].iter_rows(values_only=True)]
-    std = [tuple(txt(c) for c in r) for r in wb_v["140-Standards"].iter_rows(values_only=True)]
+    std = [tuple(txt_cellule(c) for c in r) for r in wb_v["140-Standards"].iter_rows()]
     par = [tuple(txt(c) for c in r) for r in wb_v["100-Parametres"].iter_rows(values_only=True)]
     ref = [tuple(txt(c) for c in r) for r in wb_v["105-REF SGO"].iter_rows(values_only=True)]
     listes = wb_f["120-REF Listes"]
@@ -421,12 +430,21 @@ def migrer(classeur, sortie):
             anomalies["Mode de réponse uniformisé (espaces, tiret)"].append(f"{qid} : « {mode_brut} » → « {mode} »")
 
         # Choix, dans l'ordre de ce que voyait l'acheteur dans l'outil d'origine :
-        # 1. la liste déroulante de la cellule (choix unique) ;
-        # 2. la liste nommée « ListeElxxx » (fenêtre de choix multiples) ;
-        # 3. à défaut, le texte de la colonne « Choix de réponse »
+        # 1. choix multiple : la liste nommée « ListeElxxx », lue par la fenêtre
+        #    « Multilist » de l'outil d'origine (la liste déroulante de la cellule
+        #    est alors ignorée : pour El224a, El224c, El316a, El506a, El510a, c'est
+        #    une liste parasite « Oui,Non… », remarques V9 n° 10, 11, 15) ;
+        # 2. la liste déroulante de la cellule (choix unique) ;
+        # 3. la liste nommée « ListeElxxx » ;
+        # 4. à défaut, le texte de la colonne « Choix de réponse »
         choix = None
         source_choix = ""
-        if i in dvs:
+        if mode == "Liste choix multiple":
+            nom_liste = resoudre.noms.get(("liste" + qid).lower())
+            if nom_liste:
+                choix = resoudre(nom_liste)
+                source_choix = "liste nommée " + nom_liste
+        if choix is None and i in dvs:
             choix = resoudre(dvs[i])
             source_choix = "liste déroulante"
             if choix is None:

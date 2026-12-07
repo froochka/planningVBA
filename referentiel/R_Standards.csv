@@ -2026,12 +2026,12 @@ El161c;D;DAG_SOFI;Sp;
 El161c;D;DAI;U;
 El161c;D;DS;Sp;
 El161c;D;Non_standardisé;Sp;
-El161c;U;Copieurs;;0.6
-El161c;U;Telecom;;0.6
-El161c;U;BureauWEB;;0.6
-El161c;U;Logiciels;;0.7
-El161c;U;PII;;0.3
-El161c;U;Materiel_et_Prestations;;0.6
+El161c;U;Copieurs;;60%
+El161c;U;Telecom;;60%
+El161c;U;BureauWEB;;60%
+El161c;U;Logiciels;;70%
+El161c;U;PII;;30%
+El161c;U;Materiel_et_Prestations;;60%
 El162;D;DAV;U;
 El162;D;DAG_Mobilier_scolaire_et_Equipement_general;U;
 El162;D;DAG_SOFI;D;Non concerné pour la direction/univers

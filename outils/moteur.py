@@ -7,8 +7,10 @@ dans Excel. Toute règle modifiée ici doit l'être aussi dans le VBA.
 """
 import csv
 import os
+import re
 
 SEP_CHOIX = "|"
+RE_POURCENTAGE = re.compile(r"^(\d+(?:[.,]\d+)?)%$")
 MSG_STANDARD_INCOMPLET = "Standards incomplets pour cette question, contacter votre administrateur!"
 MSG_REPONSE_NON_SAISIE = "Renseigner la réponse DCO"
 MSG_STANDARD_NON_APPLICABLE = ("Standard non applicable pour cette offre au regard "
@@ -80,12 +82,26 @@ def reponse_initiale(niv, std, mode):
     return std if niv in ("E", "D", "U") else ""
 
 
+def pourcentage(texte):
+    """« 33% », « 33 % », « 33,5 % » -> 33.0, 33.5 ; sinon None (signe % obligatoire)."""
+    m = RE_POURCENTAGE.match(texte.replace("\u00a0", "").replace("\u202f", "").replace(" ", ""))
+    return float(m.group(1).replace(",", ".")) if m else None
+
+
 def conformite(niv, std, rep, mode, op):
     """Formule de l'outil d'origine (colonne Conformité).
-    Écart volontaire (16/11/2026) : la comparaison réponse / standard ignore les
-    espaces en début et en fin (44 standards se terminent par un espace : une
-    réponse choisie dans la liste était déclarée non conforme)."""
-    if (niv == "Titre" or rep[:11].lower() == "non concern" or est_annexe(mode)) and niv != "Sp":
+    Écarts volontaires :
+    - 16/11/2026 : la comparaison réponse / standard ignore les espaces en début
+      et en fin (44 standards se terminent par un espace : une réponse choisie
+      dans la liste était déclarée non conforme) ;
+    - 07/12/2026 (remarques V9 n° 4 et 7) : une réponse « Non concerné... » de
+      l'acheteur donne toujours « Non concerné », que la question ait un
+      standard ou soit spécifique (l'origine la déclarait non conforme quand la
+      question avait un standard) ;
+    - 07/12/2026 (remarque V9 n° 5) : deux pourcentages se comparent en nombres."""
+    if rep.strip()[:11].lower() == "non concern":
+        return "Non concerné"
+    if (niv == "Titre" or est_annexe(mode)) and niv != "Sp":
         if std == "" or std[:11].lower() == "non concern":
             return "Non concerné"
         return "Non conforme au standard"
@@ -96,7 +112,11 @@ def conformite(niv, std, rep, mode, op):
     if rep == "":
         return MSG_REPONSE_NON_SAISIE
     r, s = rep.strip().lower(), std.strip().lower()
-    if op == "=":
+    pr, ps = pourcentage(r), pourcentage(s)
+    if pr is not None and ps is not None:
+        if abs(pr - ps) < 1e-6:
+            return "Conforme au standard"
+    elif op == "=":
         if r == s:
             return "Conforme au standard"
     elif s in r:

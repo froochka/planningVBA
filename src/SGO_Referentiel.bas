@@ -40,7 +40,7 @@ Public Sub ImporterReferentiel()
     dossier = ThisWorkbook.Path & "\" & DOSSIER_REF
     If Dir(dossier & "\R_Questions.csv") = "" Then
         MsgBox "Fichiers du référentiel introuvables dans :" & vbCrLf & dossier & vbCrLf & vbCrLf & _
-               "Faites un git pull, puis relancez la macro.", vbExclamation, "SGO"
+               "Faites un git pull, puis relancez la macro.", vbExclamation, "DCO"
         Exit Sub
     End If
     On Error GoTo erreur
@@ -58,11 +58,11 @@ Public Sub ImporterReferentiel()
     Application.ScreenUpdating = True
     gRefCharge = False
     MsgBox "Référentiel importé dans le classeur :" & bilan & vbCrLf & vbCrLf & _
-           "Pensez à enregistrer le classeur.", vbInformation, "SGO"
+           "Pensez à enregistrer le classeur.", vbInformation, "DCO"
     Exit Sub
 erreur:
     Application.ScreenUpdating = True
-    MsgBox "Import du référentiel impossible : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Import du référentiel impossible : " & Err.Description, vbExclamation, "DCO"
 End Sub
 
 ' Feuille cachée du classeur, créée si besoin

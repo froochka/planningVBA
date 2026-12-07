@@ -21,8 +21,11 @@ Private WithEvents tsThemes As MSForms.TabStrip
 Private WithEvents tsSST As MSForms.TabStrip
 Private WithEvents cboFiltre As MSForms.ComboBox
 Private WithEvents chkSansObjet As MSForms.CheckBox
-Private WithEvents cboChoix As MSForms.ComboBox
+Private WithEvents txtAutre As MSForms.TextBox     ' « Autre valeur » des listes de choix ou texte
 Private WithEvents txtRep As MSForms.TextBox
+Private lblAutreMsg As Object                      ' message sous « Autre pourcentage »
+Private enPourcentage As Boolean                   ' tous les choix sont des pourcentages (El161c)
+Private majAutre As Boolean                        ' « Autre valeur » vidé par le programme
 Private WithEvents optDiffNC As MSForms.OptionButton
 Private WithEvents optDiffId As MSForms.OptionButton
 Private WithEvents optDiffDiff As MSForms.OptionButton
@@ -113,7 +116,7 @@ Private Sub UserForm_Initialize()
     End If
     Exit Sub
 erreur:
-    MsgBox "Erreur à l'ouverture de l'écran de saisie : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Erreur à l'ouverture de l'écran de saisie : " & Err.Description, vbExclamation, "DCO"
 End Sub
 
 ' Fermeture : seul le dernier écran ouvert termine la saisie (lors d'une
@@ -162,7 +165,7 @@ Private Sub Construire()
     Set lignes = New Collection
     chapSel = -1: qSel = -1: yZone = -1
     M = UI_MARGE
-    Me.Caption = "SGO - Élaboration du DCO   ·   " & gWbDossier.Name
+    Me.Caption = "Élaboration du DCO   ·   " & gWbDossier.Name
     UIPleinEcran Me
     Me.BackColor = uiCoulFond
     W = Me.InsideWidth: H = Me.InsideHeight
@@ -390,7 +393,7 @@ End Sub
 Private Sub ConstruireReduit()
     Dim hTitre As Single
     M = UI_MARGE
-    Me.Caption = "SGO - " & gWbDossier.Name
+    Me.Caption = "DCO - " & gWbDossier.Name
     Me.BackColor = uiBlanc
     Me.Width = UIBorne(330 * uiTaille / 10, 300, 480)
     hTitre = Me.Height - Me.InsideHeight
@@ -486,7 +489,7 @@ Private Sub LargeursParDefaut()
 End Sub
 
 Private Sub LibererDetail()
-    Set cboChoix = Nothing: Set txtRep = Nothing
+    Set txtAutre = Nothing: Set txtRep = Nothing: Set lblAutreMsg = Nothing: enPourcentage = False
     Set btnZoomRep = Nothing: Set btnZoomJust = Nothing
     LibererLignes "R": nbChoixAff = 0
     Set optDiffNC = Nothing: Set optDiffId = Nothing: Set optDiffDiff = Nothing
@@ -1056,7 +1059,7 @@ End Sub
 Private Sub Aller(ByVal q As cQuestionSGO, ByVal messageSiRien As String)
     Valider
     If q Is Nothing Then
-        MsgBox messageSiRien, vbInformation, "SGO"
+        MsgBox messageSiRien, vbInformation, "DCO"
     Else
         If Not PasseFiltre(q) Then
             chargement = True: cboFiltre.ListIndex = 0: chargement = False
@@ -1133,7 +1136,7 @@ Private Sub ConstruirePageReponse()
                     uiCoulFond, uiGris, uiGris)
     ElseIf curQ.EstAnnexe Then
         y = Encadre(pg, y, iw, "RÉPONSE DANS UNE ANNEXE", _
-                    "Cette question se renseigne dans l'annexe « " & curQ.Reponse & " ». Les annexes seront intégrées dans une prochaine itération.", _
+                    "Cette réponse se renseigne dans l'annexe « " & curQ.Reponse & " ». Les annexes seront intégrées dans une prochaine itération.", _
                     uiCoulFond, uiGris, uiGris)
     ElseIf avecStd Then
         y = Encadre(pg, y, iw, ChrW(&H25A3) & "  STANDARD APPLICABLE  ·  " & UCase$(LibelleNiveau(curQ.Niveau)), curQ.Standard, _
@@ -1157,19 +1160,29 @@ Private Sub ConstruirePageReponse()
     If curQ.EstAnnexe Then
         UILbl pg, "lblRepAnnexe", curQ.Reponse, M, y, iw, UILigneH(), True
         y = y + UILigneH() + 12
-    ElseIf curQ.EstListe And curQ.NbChoix > 0 And InStr(1, curQ.Mode, "texte", vbTextCompare) = 0 Then
-        ' Liste « maison » : chaque choix passe à la ligne (choix longs, El73)
+    ElseIf curQ.EstListe And curQ.NbChoix > 0 Then
+        ' Liste « maison » : chaque choix passe à la ligne (choix longs, El73).
+        ' Mode « Liste de choix ou texte » (El161c, El325 ; remarque V9 n° 16) : même
+        ' liste, plus un champ « Autre valeur » pour la saisie libre
         y = ConstruireChoix(pg, y, iw, masquee) + 6
+        If InStr(1, curQ.Mode, "texte", vbTextCompare) > 0 Then
+            enPourcentage = ChoixEnPourcentage(curQ.Choix)
+            UILbl pg, "lblAutre", IIf(enPourcentage, "Autre pourcentage", "Autre valeur"), M, y + 4, 150, UILigneH(), False, 0, uiGris
+            Set txtAutre = UITxt(pg, "txtAutre", CStr(TexteAutre()), M + 150, y, IIf(enPourcentage, 110, iw - 150), UILigneH() + 8)
+            txtAutre.Enabled = Not masquee
+            txtAutre.ControlTipText = IIf(enPourcentage, "Pourcentage entre 0 et 100 % (ex. : 33 ou 33,5 %)", _
+                                          "Réponse libre, si aucun choix de la liste ne convient")
+            If enPourcentage Then
+                Set lblAutreMsg = UILbl(pg, "lblAutreMsg", "Saisissez un pourcentage entre 0 et 100 %.", _
+                                        M + 270, y + 4, UIBorne(iw - 270, 60, 400), UILigneH(), False, -1, uiOrange)
+                lblAutreMsg.Visible = False
+            End If
+            y = y + UILigneH() + 16
+        End If
         hz = UIBorne(LignesTexte("Réponse retenue : " & curQ.Reponse, iw, -1), 1, 4) * UILigneH(-1)
         UILbl pg, "lblRepComplete", "Réponse retenue : " & IIf(curQ.Reponse = "", "(aucune)", curQ.Reponse), _
               M, y, iw, hz, False, -1, uiGris
         y = y + hz + 10
-    ElseIf curQ.EstListe And curQ.NbChoix > 0 Then
-        Set cboChoix = UICombo(pg, "cboChoix", M, y, iw, UILigneH() + 8, curQ.Choix, True)
-        cboChoix.Text = curQ.Reponse
-        cboChoix.Enabled = Not masquee
-        cboChoix.ControlTipText = "Choisissez dans la liste ou saisissez un texte"
-        y = y + UILigneH() + 20
     Else
         hz = UIBorne(LignesTexte(curQ.Reponse, iw, 0) + 1, 3, 8) * UILigneH() + 8
         Set txtRep = UITxt(pg, "txtRep", curQ.Reponse, M, y, iw, hz)
@@ -1610,6 +1623,10 @@ Private Sub ChoixClique(ByVal index As Long)
             choixCoches(i) = (i = index)
         Next i
         s = curQ.Choix(index)
+        If Not txtAutre Is Nothing Then              ' un choix de la liste remplace la valeur libre
+            majAutre = True: txtAutre.Text = "": majAutre = False
+            If Not lblAutreMsg Is Nothing Then lblAutreMsg.Visible = False
+        End If
     End If
     AfficherCoches
     ChangerReponse s, True
@@ -1692,10 +1709,29 @@ End Sub
 ' =============================================================================
 ' Saisie
 ' =============================================================================
-Private Sub cboChoix_Change()
-    If chargement Then Exit Sub
-    ChangerReponse cboChoix.Text, True
+' « Autre valeur » d'une liste de choix ou texte. Pourcentage (El161c, remarque
+' V9 n° 5) : seule une valeur entre 0 et 100 % est retenue ; sinon un message
+' s'affiche et la réponse est vidée
+Private Sub txtAutre_Change()
+    Dim s As String
+    If chargement Or majAutre Then Exit Sub
+    s = Trim$(txtAutre.Text)
+    If enPourcentage And s <> "" Then s = NormaliserPourcentage(s)
+    If Not lblAutreMsg Is Nothing Then lblAutreMsg.Visible = (s = "" And Trim$(txtAutre.Text) <> "")
+    ChangerReponse s, True
+    SelectionnerChoix
 End Sub
+
+' Texte à montrer dans « Autre valeur » : la réponse, si elle n'est pas un choix
+' de la liste ni une réponse « Non concerné »
+Private Function TexteAutre() As String
+    Dim i As Long
+    If LCase$(Left$(Trim$(curQ.Reponse), 11)) = "non concern" Then Exit Function
+    For i = 0 To nbChoixAff - 1
+        If choixCoches(i) Then Exit Function
+    Next i
+    TexteAutre = curQ.Reponse
+End Function
 
 Private Sub txtRep_Change()
     If chargement Then Exit Sub
@@ -1720,8 +1756,9 @@ End Sub
 Private Sub AfficherReponseSurPlace()
     chargement = True
     If Not txtRep Is Nothing Then txtRep.Text = curQ.Reponse
-    If Not cboChoix Is Nothing Then cboChoix.Text = curQ.Reponse
     SelectionnerChoix
+    If Not txtAutre Is Nothing Then txtAutre.Text = TexteAutre()
+    If Not lblAutreMsg Is Nothing Then lblAutreMsg.Visible = False
     chargement = False
     MettreAJourDetail
 End Sub
@@ -1754,7 +1791,7 @@ Private Sub ChangerReponse(ByVal texte As String, ByVal estSaisie As Boolean)
     If n > 0 Then
         If MsgBox("Cette réponse masque " & n & " question(s) déjà renseignée(s) (" & masquees & IIf(n > 10, "…", "") & ")." & _
                   vbCrLf & "Leurs réponses seront conservées mais ignorées ; elles réapparaîtront si la condition redevient vraie." & _
-                  vbCrLf & vbCrLf & "Continuer ?", vbYesNo + vbQuestion, "SGO") = vbNo Then
+                  vbCrLf & vbCrLf & "Continuer ?", vbYesNo + vbQuestion, "DCO") = vbNo Then
             curQ.Saisie = ancSaisie: curQ.ReponseSaisie = ancTexte
             EvaluerDossier
             AfficherReponseSurPlace
@@ -1877,7 +1914,7 @@ Private Sub Valider()
     Exit Sub
 erreur:
     MsgBox "Enregistrement impossible : " & Err.Description & vbCrLf & _
-           "Vérifiez que le DCO n'est pas ouvert en lecture seule.", vbExclamation, "SGO"
+           "Vérifiez que le DCO n'est pas ouvert en lecture seule.", vbExclamation, "DCO"
 End Sub
 
 ' (Bouton « Rétablir les standards du sous-thème » supprimé le 25/11/2026, demande du CDP :

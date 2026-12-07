@@ -23,7 +23,7 @@ Private Sub UserForm_Initialize()
     Construire
     Exit Sub
 erreur:
-    MsgBox "Erreur à l'ouverture de la page de garde : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Erreur à l'ouverture de la page de garde : " & Err.Description, vbExclamation, "DCO"
 End Sub
 
 Private Sub Construire()
@@ -32,7 +32,7 @@ Private Sub Construire()
     Dim M As Single
 
     M = UI_MARGE
-    Me.Caption = "SGO - Page de garde du DCO"
+    Me.Caption = "Page de garde du DCO"
     Me.BackColor = uiBlanc
     Me.Width = UIBorne(780 * uiTaille / 10, 700, Application.UsableWidth * 0.95)
     Me.Height = UIBorne(560 * uiTaille / 10, 480, Application.UsableHeight * 0.95)
@@ -159,7 +159,7 @@ Private Sub btnValider_Click()
     If lstDirStd.ListIndex < 0 Then manque = manque & vbCrLf & "- Standard de direction"
     If codesUnivers.Count > 0 And lstUnivers.ListIndex < 0 Then manque = manque & vbCrLf & "- Standard d'univers"
     If manque <> "" Then
-        MsgBox "Champs obligatoires à renseigner :" & manque, vbExclamation, "SGO"
+        MsgBox "Champs obligatoires à renseigner :" & manque, vbExclamation, "DCO"
         Exit Sub
     End If
     If gGarde Is Nothing Then Set gGarde = NouveauDico()

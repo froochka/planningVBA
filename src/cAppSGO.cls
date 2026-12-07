@@ -21,5 +21,5 @@ Private Sub xl_WorkbookBeforeClose(ByVal Wb As Workbook, Cancel As Boolean)
     Cancel = True
     MsgBox "Ce DCO est en cours de saisie." & vbCrLf & _
            "Fermez d'abord l'écran de saisie (bouton « Fermer ») : le DCO y est enregistré automatiquement.", _
-           vbInformation, "SGO"
+           vbInformation, "DCO"
 End Sub

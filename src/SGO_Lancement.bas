@@ -34,13 +34,13 @@ Public Sub SGO()
     If SaisieDejaOuverte() Then Exit Sub
     If Not PreparerReferentiel() Then Exit Sub
     If DossierOuvert() Then
-        If MsgBox("Reprendre le DCO ouvert « " & gWbDossier.Name & " » ?", vbYesNo + vbQuestion, "SGO") = vbYes Then
+        If MsgBox("Reprendre le DCO ouvert « " & gWbDossier.Name & " » ?", vbYesNo + vbQuestion, "DCO") = vbYes Then
             If InitialiserSession() Then AfficherSaisie
             Exit Sub
         End If
     End If
     Select Case MsgBox("Oui : créer un nouveau DCO" & vbCrLf & _
-                       "Non : ouvrir un DCO existant (.xlsx)", vbYesNoCancel + vbQuestion, "SGO")
+                       "Non : ouvrir un DCO existant (.xlsx)", vbYesNoCancel + vbQuestion, "DCO")
         Case vbYes: NouveauDossier
         Case vbNo: OuvrirDossierExistant
     End Select
@@ -65,7 +65,7 @@ Public Function SaisieDejaOuverte() As Boolean
     If ouverte Is Nothing Then Exit Function
     SaisieDejaOuverte = True
     MsgBox "L'écran de saisie du DCO est déjà ouvert" & IIf(DossierOuvert(), " (" & gWbDossier.Name & ")", "") & "." & vbCrLf & _
-           "Pour ouvrir ou créer un autre DCO, fermez d'abord cet écran.", vbInformation, "SGO"
+           "Pour ouvrir ou créer un autre DCO, fermez d'abord cet écran.", vbInformation, "DCO"
     On Error Resume Next
     ouverte.Show vbModeless
 End Function
@@ -100,7 +100,7 @@ End Sub
 Private Function PreparerReferentiel() As Boolean
     If Not ReferentielPresent() Then
         MsgBox "Le référentiel n'est pas encore dans le classeur." & vbCrLf & _
-               "Lancez d'abord la macro ImporterReferentiel.", vbExclamation, "SGO"
+               "Lancez d'abord la macro ImporterReferentiel.", vbExclamation, "DCO"
         Exit Function
     End If
     On Error GoTo erreur
@@ -109,7 +109,7 @@ Private Function PreparerReferentiel() As Boolean
     Exit Function
 erreur:
     MsgBox "Lecture du référentiel impossible : " & Err.Description & vbCrLf & _
-           "Relancez la macro ImporterReferentiel.", vbExclamation, "SGO"
+           "Relancez la macro ImporterReferentiel.", vbExclamation, "DCO"
 End Function
 
 Private Sub NouveauDossier()
@@ -127,7 +127,7 @@ Private Sub NouveauDossier()
     If VarType(chemin) = vbBoolean Then Exit Sub
     If Dir(CStr(chemin)) <> "" Then
         MsgBox "Ce fichier existe déjà. Choisissez un autre nom, ou ouvrez-le avec « Ouvrir un DCO existant ».", _
-               vbExclamation, "SGO"
+               vbExclamation, "DCO"
         Exit Sub
     End If
     If Not CreerDossier(CStr(chemin), gGarde) Then Exit Sub
@@ -172,11 +172,11 @@ Public Function InitialiserSession() As Boolean
         msg = msg & IIf(msg = "", "", vbCrLf & vbCrLf) & "Contrôle du DCO à l'ouverture :" & gRapportOuverture
     End If
     gRapportOuverture = ""
-    If msg <> "" Then MsgBox msg, vbInformation, "SGO"
+    If msg <> "" Then MsgBox msg, vbInformation, "DCO"
     InitialiserSession = True
     Exit Function
 erreur:
-    MsgBox "Chargement du DCO impossible : " & Err.Description, vbExclamation, "SGO"
+    MsgBox "Chargement du DCO impossible : " & Err.Description, vbExclamation, "DCO"
 End Function
 
 ' -----------------------------------------------------------------------------
@@ -217,7 +217,7 @@ Public Function ModifierPageGarde() As Boolean
                   vbCrLf & vbCrLf & IIf(conserver, _
                     "Les réponses saisies seront conservées : vérifiez celles dont le standard change (elles peuvent devenir des dérogations au standard).", _
                     "Toutes les réponses seront archivées (feuille Archives) et les questions repartiront du standard.") & _
-                  vbCrLf & vbCrLf & "Appliquer le changement ?", vbOKCancel + vbQuestion, "SGO - Page de garde") = vbCancel Then
+                  vbCrLf & vbCrLf & "Appliquer le changement ?", vbOKCancel + vbQuestion, "DCO - Page de garde") = vbCancel Then
             Exit Function
         End If
         ' Réponses conservées : la conformité est recalculée avec le nouveau standard
@@ -258,7 +258,7 @@ Public Function AfficherSaisie() As Boolean
 erreur:
     MsgBox "Impossible d'ouvrir l'écran de saisie : " & Err.Description & vbCrLf & vbCrLf & _
            "Si ce formulaire n'existe pas encore, lancez CreerFormulairesSGO puis ImporterVBA.", _
-           vbExclamation, "SGO"
+           vbExclamation, "DCO"
 End Function
 
 ' Ouvre un formulaire par son nom : le module se compile même si le formulaire
@@ -273,7 +273,7 @@ Public Function AfficherForm(ByVal nom As String) As Boolean
 erreur:
     MsgBox "Impossible d'ouvrir " & nom & " : " & Err.Description & vbCrLf & vbCrLf & _
            "Si ce formulaire n'existe pas encore, lancez CreerFormulairesSGO puis ImporterVBA.", _
-           vbExclamation, "SGO"
+           vbExclamation, "DCO"
 End Function
 
 Private Function NomFichier(ByVal s As String) As String
@@ -305,14 +305,14 @@ Public Sub CreerFormulairesSGO()
         End If
     Next nom
     If crees = "" Then
-        MsgBox "Les formulaires existent déjà.", vbInformation, "SGO"
+        MsgBox "Les formulaires existent déjà.", vbInformation, "DCO"
     Else
         MsgBox "Formulaires créés :" & crees & vbCrLf & vbCrLf & _
                "Relancez maintenant ImporterVBA pour y mettre leur code, puis enregistrez le classeur.", _
-               vbInformation, "SGO"
+               vbInformation, "DCO"
     End If
     Exit Sub
 erreur:
     MsgBox "Création impossible : " & Err.Description & vbCrLf & _
-           "Vérifiez l'option « Accès approuvé au modèle d'objet du projet VBA ».", vbExclamation, "SGO"
+           "Vérifiez l'option « Accès approuvé au modèle d'objet du projet VBA ».", vbExclamation, "DCO"
 End Sub

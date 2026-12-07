@@ -96,14 +96,23 @@ Public Function ReponseInitiale(ByVal niv As String, ByVal std As String, ByVal 
 End Function
 
 ' Conformité : formule de l'outil d'origine (colonne « Conformité au standard »).
-' Écart volontaire (16/11/2026) : la comparaison réponse / standard ignore les
-' espaces en début et en fin (EstConforme ; 44 standards se terminent par un
-' espace : une réponse choisie dans la liste était déclarée non conforme).
+' Écarts volontaires :
+' - 16/11/2026 : la comparaison réponse / standard ignore les espaces en début et
+'   en fin (EstConforme ; 44 standards se terminent par un espace : une réponse
+'   choisie dans la liste était déclarée non conforme) ;
+' - 07/12/2026 (remarques V9 n° 4 et 7) : une réponse « Non concerné... » de
+'   l'acheteur donne toujours « Non concerné » (icône « - », sans justification),
+'   que la question ait un standard ou soit spécifique. L'outil d'origine la
+'   déclarait non conforme quand la question avait un standard ;
+' - 07/12/2026 (remarque V9 n° 5) : deux pourcentages se comparent en nombres
+'   (160 % n'est plus conforme à 60 %).
 Public Function CalculerConformite(ByVal niv As String, ByVal std As String, ByVal rep As String, _
                                    ByVal mode As String, ByVal op As String) As String
     Dim annexe As Boolean
     annexe = (InStr(1, mode, "annex", vbTextCompare) > 0)
-    If (niv = "Titre" Or LCase$(Left$(rep, 11)) = "non concern" Or annexe) And niv <> "Sp" Then
+    If LCase$(Left$(Trim$(rep), 11)) = "non concern" Then
+        CalculerConformite = CONF_NON_CONCERNE
+    ElseIf (niv = "Titre" Or annexe) And niv <> "Sp" Then
         If std = "" Or LCase$(Left$(std, 11)) = "non concern" Then
             CalculerConformite = CONF_NON_CONCERNE
         Else
@@ -127,12 +136,60 @@ End Function
 ' Opérateur « = » : égalité (sans tenir compte des majuscules, comme Excel) ;
 ' sinon la réponse doit contenir le standard
 Private Function EstConforme(ByVal rep As String, ByVal std As String, ByVal op As String) As Boolean
+    Dim pr As Double, ps As Double
     rep = Trim$(rep): std = Trim$(std)
-    If op = "=" Then
+    If LirePourcentage(rep, pr) And LirePourcentage(std, ps) Then
+        EstConforme = (Abs(pr - ps) < 0.000001)
+    ElseIf op = "=" Then
         EstConforme = (StrComp(rep, std, vbTextCompare) = 0)
     Else
         EstConforme = (InStr(1, rep, std, vbTextCompare) > 0)
     End If
+End Function
+
+' Pourcentage écrit « 33% », « 33 % » ou « 33,5 % » : renvoie True et sa valeur
+' (33 ; 33,5). Le signe % est obligatoire.
+Public Function LirePourcentage(ByVal texte As String, ByRef valeur As Double) As Boolean
+    Dim s As String, i As Long, c As String, nbSep As Long
+    s = Replace(Replace(Trim$(texte), ChrW(160), ""), ChrW(8239), "")
+    s = Replace(s, " ", "")
+    If Len(s) < 2 Or Right$(s, 1) <> "%" Then Exit Function
+    s = Replace(Left$(s, Len(s) - 1), ",", ".")
+    For i = 1 To Len(s)
+        c = Mid$(s, i, 1)
+        If c = "." Then
+            nbSep = nbSep + 1
+            If nbSep > 1 Or i = 1 Or i = Len(s) Then Exit Function
+        ElseIf c < "0" Or c > "9" Then
+            Exit Function
+        End If
+    Next i
+    valeur = Val(s)                                  ' Val lit toujours le point décimal
+    LirePourcentage = True
+End Function
+
+' Saisie libre d'un pourcentage (« 33 », « 33% », « 33,5 % ») : renvoie la forme
+' enregistrée (« 33% », « 33,5% »), ou "" si la saisie n'est pas un pourcentage
+' entre 0 et 100 % (remarque V9 n° 5, 07/12/2026).
+Public Function NormaliserPourcentage(ByVal saisie As String) As String
+    Dim s As String, v As Double
+    s = Trim$(saisie)
+    If s = "" Then Exit Function
+    If Right$(s, 1) <> "%" Then s = s & "%"
+    If Not LirePourcentage(s, v) Then Exit Function
+    If v < 0 Or v > 100 Then Exit Function
+    NormaliserPourcentage = Replace(Trim$(Str$(v)), ".", ",") & "%"
+End Function
+
+' Question dont tous les choix sont des pourcentages (El161c : 30% / 60% / 70%)
+Public Function ChoixEnPourcentage(ByVal choix As Variant) As Boolean
+    Dim e As Variant, v As Double, n As Long
+    If Not IsArray(choix) Then Exit Function
+    For Each e In choix
+        If Not LirePourcentage(CStr(e), v) Then Exit Function
+        n = n + 1
+    Next e
+    ChoixEnPourcentage = (n > 0)
 End Function
 
 ' Standard qui rend la question non concernée : « Non concerné pour la

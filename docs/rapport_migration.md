@@ -1,6 +1,6 @@
 # Rapport de migration du référentiel
 
-*Généré par `outils/migrer_referentiel.py` le 2026-12-02, à partir de `02_PhaseElaborationOffre_DossierConception_V4_02122026.xlsm`.*
+*Généré par `outils/migrer_referentiel.py` le 2026-12-07, à partir de `02_PhaseElaborationOffre_DossierConception_V4_02122026.xlsm`.*
 
 ## Comptages
 
@@ -41,70 +41,29 @@ Les combinaisons où la formule d'origine renvoie une erreur (`#N/A` : univers s
 
 Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaisons) permet de rejouer ce contrôle dans Excel avec la macro `TesterMoteur`.
 
-## Changements par rapport à la version précédente (version 4)
+## Changements par rapport à la version précédente (version 5)
 
-### Questions modifiées (48)
+### Questions modifiées (5)
 
-- El199c : libelle
-- El211 : choix
-- El98 : libelle
-- El185 : libelle
-- El510c : choix
-- El30 : libelle
-- El73 : choix
-- El78b : libelle
-- El78m : libelle
-- El313b : libelle
-- El270 : libelle
-- El103 : choix
-- El110 : libelle
-- El311 : choix
-- El210 : libelle
-- El220 : choix
-- El125 : libelle
-- El87c : libelle
-- El335f : choix
-- El192 : libelle
-- El260f : libelle
-- El78l : choix
-- El90 : libelle
-- El271b : libelle
-- El86 : libelle
-- El178 : libelle
-- El191 : libelle
-- El327 : choix
-- El73d : libelle
-- El84e : libelle
-- El320 : libelle
-- El78f : libelle
-- El319 : libelle
-- El84c : choix
-- El132 : choix
-- El84b : choix
-- El310 : libelle
-- El73e : libelle
-- El24 : libelle
-- El84 : libelle
-- El223d : libelle
-- El324 : libelle
-- El187 : libelle
-- El173 : choix
-- El163 : choix
-- El498 : libelle
-- El263 : choix
-- El335h : choix
+- El510a : choix
+- El224c : choix
+- El316a : choix
+- El224a : choix
+- El506a : choix
 
-### Standards modifiés (4)
+### Standards modifiés (6)
 
-- El263 / D Non_standardisé : «  » → «  » (niveau Sp → E)
-- El263 / E  : « Non, les données personnelles n'ont pas vocation à transiter » → « Non, les données personnelles n'ont pas vocation à transiter »
-- El311 / U Services_aux_batiments : « Non, absence de remsie sur catalogue » → « Non, absence de remise sur catalogue »
-- El311 / U Services_aux_occupants : « Non, absence de remsie sur catalogue » → « Non, absence de remise sur catalogue »
+- El161c / U BureauWEB : « 0.6 » → « 60% »
+- El161c / U Copieurs : « 0.6 » → « 60% »
+- El161c / U Logiciels : « 0.7 » → « 70% »
+- El161c / U Materiel_et_Prestations : « 0.6 » → « 60% »
+- El161c / U PII : « 0.3 » → « 30% »
+- El161c / U Telecom : « 0.6 » → « 60% »
 
 
 ## Anomalies et choix faits pendant la migration
 
-### Liste retenue différente du texte « Choix de réponse » (49)
+### Liste retenue différente du texte « Choix de réponse » (44)
 
 - El0a (liste nommée ListeEl0a retenue)
 - El30b (liste déroulante retenue)
@@ -137,12 +96,7 @@ Le fichier `referentiel/tests/attendus_standards.csv` (2891 lignes, 7 combinaiso
 - El206b (liste nommée ListeEl206b retenue)
 - El268 (liste déroulante retenue)
 - El308 (liste nommée ListeEl308 retenue)
-- El224a (liste déroulante retenue)
-- El224c (liste déroulante retenue)
 - El314 (liste déroulante retenue)
-- El316a (liste déroulante retenue)
-- El506a (liste déroulante retenue)
-- El510a (liste déroulante retenue)
 - El327 (liste nommée ListeEl327 retenue)
 - El271 (liste nommée ListeEl271 retenue)
 - El332 (liste nommée ListeEl332 retenue)

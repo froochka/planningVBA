@@ -173,6 +173,18 @@ Modifications dans `src/Maquette_Ecrans.bas` (même mode de test : `MaquetteEcra
 - **Script de migration corrigé** : il lit maintenant les deux formes récentes de listes déroulantes d'Excel (liste avec guillemets, El132 ; liste vers une autre feuille, El73 qui gagne « Autres »), et repère le bloc des directions par son titre (Non_standardisé était perdu après l'insertion d'une ligne).
 - Lignes du fichier « ADMIN » (mise en forme, colonne H) : sans effet sur SGO ; lignes hors outil (mot de passe, autres onglets) : non reprises.
 
+## Remarques du CDP sur la version 0.9 (« REMARQUES_TEST_DCO_V9.docx », 07/12/2026)
+- **Fait (programme)** :
+  - n° 1 : « Cette réponse se renseigne dans l'annexe… » ;
+  - n° 3 : « DCO » au lieu de « SGO » dans tous les textes visibles (titres des fenêtres, messages, page d'accueil du DCO) ; règle ajoutée à `CLAUDE.md` ;
+  - n° 4 et 7 : une réponse « Non concerné » de l'acheteur donne toujours le statut « Non concerné » (icône « – »), sans justification, que la question ait un standard ou soit spécifique (écart volontaire avec l'outil d'origine, moteurs VBA et Python) ;
+  - n° 5 : El161c, standards lus en pourcentage (60 % et non 0.6) ; saisie libre limitée à un pourcentage entre 0 et 100 % ; deux pourcentages se comparent en nombres (160 % n'est plus conforme à 60 %) ;
+  - n° 10, 11, 15 : listes à choix multiple reprises de la liste nommée lue par la fenêtre « Multilist » de l'outil d'origine (El224a, El224c, El316a, El506a, El510a) ;
+  - n° 16 : mode « Liste de choix ou texte » (El161c, El325) : choix visibles (liste « maison ») + champ « Autre valeur ».
+- **Référentiel version 5** (classeur du 02/12 ; 60 711 comparaisons, 0 écart).
+- **Contrôle de cohérence standards / choix** sur toutes les questions à liste : 25 cas sans choix conforme (A) et 13 cas de standard non coché (B), à corriger par le CDP dans sa matrice (décision du 07/12/2026).
+- **En attente du classeur corrigé du CDP** : n° 2, 6, 8, 9, 13, 14, 17 (le n° 12 est réglé par le référentiel version 4).
+
 ## Prochaines itérations (indicatif)
 | N° | Contenu |
 |---|---|
