@@ -273,7 +273,6 @@ Private Sub Construire()
     btnSuivTraiter.ControlTipText = "Question suivante en attente de réponse ou dérogation à justifier"
     x0 = x0 + LargeurBouton("Question suivante à traiter") + 8
     Set btnNC = UIBouton(Me, "btnNC", "Non concerné", x0, yBas - 30, LargeurBouton("Non concerné"), 30, 0)
-    btnNC.ControlTipText = "Répond « " & NC_OFFRE & " » (même règle que l'outil d'origine)"
 
     ' --- Pied de page : taille du texte, confirmation d'enregistrement, Fermer -------------
     y = H - hPied + 8
@@ -1086,10 +1085,31 @@ Private Sub AfficherQuestion(ByVal q As cQuestionSGO)
     MettreAJourBoutons
 End Sub
 
+' Bouton « Non concerné » / « Concerné » (bouton « Concerné », demande du CDP du
+' 11/12/2026) : sur une question masquée par la matrice ou par ses conditions, il
+' la rend concernée ; sur une question rendue concernée, il la remet non concernée
 Private Sub MettreAJourBoutons()
-    Dim modifiable As Boolean
-    If Not curQ Is Nothing Then modifiable = (curQ.Statut <> ST_MASQUEE And Not curQ.EstAnnexe)
-    UIBoutonActif Me, "btnNC", modifiable
+    Dim libelle As String, actif As Boolean, info As String
+    libelle = "Non concerné"
+    info = "Répond « " & NC_OFFRE & " » : la question ne s'applique pas à cette offre (sans justification)"
+    If Not curQ Is Nothing Then
+        If curQ.Statut = ST_MASQUEE Then
+            libelle = "Concerné"
+            actif = PeutEtreConcernee(curQ)
+            info = IIf(actif, "La question vous concerne malgré tout : vous pourrez y répondre (réponse propre à l'offre)", _
+                       "Sa rubrique est non concernée : modifiez la réponse qui la rend non concernée")
+        ElseIf curQ.MotifRegle <> "" Then
+            actif = True
+            info = "Remet la question en « non concernée », comme le prévoient les règles (votre réponse est conservée)"
+        Else
+            actif = Not curQ.EstAnnexe
+        End If
+    End If
+    On Error Resume Next
+    Me.Controls("btnNC_txt").Caption = libelle
+    On Error GoTo 0
+    UIBoutonActif Me, "btnNC", actif
+    btnNC.ControlTipText = info
     If Not btnReprendre Is Nothing Then UIBoutonActif mp.Pages(0), "btnReprendre", curQ.Saisie
 End Sub
 
@@ -1115,7 +1135,7 @@ Private Sub ConstruirePageReponse()
     x = Etiquette(pg, "lblPillId", curQ.Id, M, 8)
     x = Etiquette(pg, "lblPillMode", curQ.Mode, x + 4, 8)
     txt = ""
-    If RaisonAffichage(curQ.Id) <> "" And Not masquee Then txt = RaisonAffichage(curQ.Id)
+    If RaisonAffichage(curQ.Id) <> "" And Not masquee And curQ.MotifRegle = "" Then txt = RaisonAffichage(curQ.Id)
     If gFilles.Exists(curQ.Id) Then
         lesFilles = gFilles(curQ.Id)
         txt = txt & IIf(txt = "", "", "  ·  ") & "Conditionne : " & lesFilles
@@ -1132,8 +1152,17 @@ Private Sub ConstruirePageReponse()
     If masquee Then
         y = Encadre(pg, y, iw, ChrW(&H2298) & "  NON CONCERNÉ POUR CETTE OFFRE", _
                     RaisonMasquage(curQ.Id) & ". La question reste visible mais l'onglet Réponse n'est pas modifiable." & _
-                    IIf(curQ.AQuelqueChose, " Les réponses déjà saisies sont conservées et seront reprises si la question redevient applicable.", ""), _
+                    IIf(curQ.AQuelqueChose, " Les réponses déjà saisies sont conservées et seront reprises si la question redevient applicable.", "") & _
+                    IIf(PeutEtreConcernee(curQ), " Si elle vous concerne malgré tout, cliquez sur « Concerné ».", ""), _
                     uiCoulFond, uiGris, uiGris)
+    ElseIf curQ.MotifRegle <> "" Then
+        ' Question rendue concernée par l'acheteur (bouton « Concerné ») : spécifique
+        y = Encadre(pg, y, iw, ChrW(&H25C6) & "  QUESTION RENDUE CONCERNÉE PAR VOUS", _
+                    "Normalement " & RaisonRegle(curQ) & ". Votre réponse est propre à l'offre (spécifique), sans comparaison au standard." & _
+                    IIf(curQ.Standard <> "" And MasqueeParStandard(curQ.Standard) = "", _
+                        " Standard pour information : « " & Abrege(Ligne1(curQ.Standard), 160) & " ».", "") & _
+                    " Pour revenir en arrière : « Non concerné ».", _
+                    uiBleuClair, uiBleuStatut, uiBleuStatut)
     ElseIf curQ.EstAnnexe Then
         y = Encadre(pg, y, iw, "RÉPONSE DANS UNE ANNEXE", _
                     "Cette réponse se renseigne dans l'annexe « " & curQ.Reponse & " ». Les annexes seront intégrées dans une prochaine itération.", _
@@ -1747,9 +1776,28 @@ End Sub
 
 Private Sub btnNC_Click()
     If curQ Is Nothing Then Exit Sub
-    If curQ.Statut = ST_MASQUEE Or curQ.EstAnnexe Then Exit Sub
-    ChangerReponse NC_OFFRE, True
-    AfficherReponseSurPlace
+    If curQ.Statut = ST_MASQUEE Then
+        If PeutEtreConcernee(curQ) Then BasculerConcerne True       ' bouton « Concerné »
+    ElseIf curQ.MotifRegle <> "" Then
+        BasculerConcerne False                                       ' retour aux règles
+    ElseIf Not curQ.EstAnnexe Then
+        ChangerReponse NC_OFFRE, True
+        AfficherReponseSurPlace
+    End If
+End Sub
+
+' Rend la question affichée concernée (ou la remet non concernée), enregistre, puis
+' reconstruit le détail (le bouton cliqué n'en fait pas partie)
+Private Sub BasculerConcerne(ByVal concerne As Boolean)
+    Dim q As cQuestionSGO
+    Valider
+    Set q = curQ
+    q.ConcerneForce = concerne
+    EvaluerDossier
+    sale = True
+    Valider
+    RafraichirNavigation
+    AfficherQuestion q
 End Sub
 
 ' Remet la zone de réponse à la valeur en vigueur, sans reconstruire la page

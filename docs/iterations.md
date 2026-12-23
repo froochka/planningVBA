@@ -185,6 +185,11 @@ Modifications dans `src/Maquette_Ecrans.bas` (même mode de test : `MaquetteEcra
 - **Contrôle de cohérence standards / choix** sur toutes les questions à liste : 25 cas sans choix conforme (A) et 13 cas de standard non coché (B), à corriger par le CDP dans sa matrice (décision du 07/12/2026).
 - **En attente du classeur corrigé du CDP** : n° 2, 6, 8, 9, 13, 14, 17 (le n° 12 est réglé par le référentiel version 4).
 
+## Bouton « Concerné » (demande du CDP du 11/12/2026, fait le 23/12/2026)
+- Besoin : certains acheteurs ne peuvent pas répondre à une question masquée par les règles alors qu'elle les concerne ; le CDP pourra ensuite corriger le paramétrage.
+- Version simple retenue : sur une question masquée par la matrice ou par ses conditions, « Non concerné » devient « Concerné ». La question devient visible, **spécifique à l'offre** (sans comparaison au standard ni justification), vide tant que l'acheteur n'a pas répondu ; ses questions filles en tiennent compte. « Non concerné » la remet masquée. Pas de forçage pour une question dont la rubrique est non concernée.
+- Moteurs VBA et Python (copies conformes), colonne `concerne_force` du DCO, encadré « Question rendue concernée par vous », info-bulles du bouton (celle de « Non concerné » ne cite plus l'outil d'origine), tests unitaires VBA. Référentiel inchangé (version 5), équivalence : 0 écart.
+
 ## Prochaines itérations (indicatif)
 | N° | Contenu |
 |---|---|

@@ -90,6 +90,30 @@ Public Sub TesterMoteur()
     Verifier "mise en sommeil", "El78a masquée", "El78a statut", CStr(ST_MASQUEE), CStr(gQuestions("El78a").Statut)
     gQuestions("El78a").Saisie = False
 
+    ' Bouton « Concerné » (demande du CDP du 11/12/2026), DAI / Logiciels
+    EvaluerDossier
+    gQuestions("El0a").ConcerneForce = True                ' masquée par la matrice
+    EvaluerDossier
+    Verifier "concerné", "matrice", "El0a motif", "", gQuestions("El0a").Motif
+    Verifier "concerné", "matrice", "El0a motif des règles", NC_DIRECTION, gQuestions("El0a").MotifRegle
+    Verifier "concerné", "matrice", "El0a statut", CStr(ST_NON_REPONDUE), CStr(gQuestions("El0a").Statut)
+    gQuestions("El0a").Saisie = True: gQuestions("El0a").ReponseSaisie = "Réponse de test"
+    EvaluerDossier
+    Verifier "concerné", "matrice, réponse saisie", "El0a statut", CStr(ST_SPECIFIQUE), CStr(gQuestions("El0a").Statut)
+    gQuestions("El30").ConcerneForce = True                ' masquée par sa condition
+    gQuestions("El30").Saisie = True: gQuestions("El30").ReponseSaisie = "Autre"
+    EvaluerDossier
+    Verifier "concerné", "condition", "El30 motif", "", gQuestions("El30").Motif
+    Verifier "concerné", "condition, fille", "El30c motif", "", gQuestions("El30c").Motif
+    gQuestions("El78a").ConcerneForce = True               ' rubrique non concernée : reste masquée
+    EvaluerDossier
+    Verifier "concerné", "rubrique", "El78a motif", NC_OFFRE, gQuestions("El78a").Motif
+    For Each k In Array("El0a", "El30", "El78a")
+        gQuestions(k).ConcerneForce = False: gQuestions(k).Saisie = False
+    Next k
+    EvaluerDossier
+    Verifier "concerné", "retour aux règles", "El0a motif", NC_DIRECTION, gQuestions("El0a").Motif
+
     ' Conformité : les 4 cas
     Verifier "conformité", "égal, casse différente", "-", CONF_CONFORME, CalculerConformite("E", "Oui", "oui", "Liste choix unique", "=")
     Verifier "conformité", "contient", "-", CONF_CONFORME, CalculerConformite("E", "Oui", "Oui, avec réserve", "Liste choix unique", "")

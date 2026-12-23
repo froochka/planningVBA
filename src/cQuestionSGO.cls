@@ -23,6 +23,7 @@ Public Niveau As String             ' E, D, U, Sp, Titre, ou "" (standards incom
 Public Standard As String           ' valeur du standard applicable
 Public Reponse As String            ' réponse en vigueur : saisie, ou pré-remplie avec le standard
 Public Motif As String              ' "" si visible ; sinon la raison du masquage
+Public MotifRegle As String         ' question rendue concernée par l'acheteur : raison du masquage par les règles ("" sinon)
 Public Conformite As String         ' libellé de l'outil d'origine
 Public Statut As Long               ' constantes ST_... du module SGO_Moteur
 
@@ -33,12 +34,13 @@ Public Difference As String         ' "", "Identique", "Différente", "Non conce
 Public Justification As String
 Public Commentaire As String
 Public StandardModifie As Boolean   ' standard changé depuis la saisie (page de garde modifiée)
+Public ConcerneForce As Boolean     ' bouton « Concerné » : question masquée par les règles, rendue concernée par l'acheteur
 Public ModifieLe As Date
 Public LigneDossier As Long         ' ligne dans la feuille Reponses du dossier (0 : pas encore écrite)
 
 ' Vrai si la question a quelque chose à enregistrer dans le dossier
 Public Function AQuelqueChose() As Boolean
-    AQuelqueChose = Saisie Or Difference <> "" Or Justification <> "" Or Commentaire <> "" Or StandardModifie
+    AQuelqueChose = Saisie Or Difference <> "" Or Justification <> "" Or Commentaire <> "" Or StandardModifie Or ConcerneForce
 End Function
 
 Public Function EstListe() As Boolean

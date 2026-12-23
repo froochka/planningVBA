@@ -248,6 +248,17 @@ Public Sub EvaluerDossier()
             If q.Motif = "" Then
                 If Not ElementVisible(q.Id, "") Then q.Motif = NC_OFFRE
             End If
+            ' Bouton « Concerné » (demande du CDP du 11/12/2026) : la question masquée
+            ' par les règles redevient visible ; elle est alors spécifique à l'offre
+            ' (pas de comparaison au standard) et vide tant que l'acheteur n'a pas répondu
+            q.MotifRegle = ""
+            If q.Motif <> "" Then
+                If ForcageApplicable(q, "") Then
+                    q.MotifRegle = q.Motif: q.Motif = ""
+                    q.Niveau = "Sp"
+                    If Not q.Saisie Then q.Reponse = ReponseInitiale("Sp", "", q.Mode)
+                End If
+            End If
         End If
         gVisibles(LCase$(q.Id)) = (q.Motif = "")
         If q.Motif <> "" Or q.Systeme Then
@@ -300,10 +311,45 @@ Private Function QuestionVisible(ByVal q As cQuestionSGO, ByVal pile As String) 
         QuestionVisible = gVisibles(cle)
     ElseIf q.Systeme Then
         QuestionVisible = True
+    ElseIf ForcageApplicable(q, pile) Then
+        QuestionVisible = True
     ElseIf MasqueeParStandard(q.Standard) <> "" Then
         QuestionVisible = False
     Else
         QuestionVisible = ElementVisible(q.Id, pile)
+    End If
+End Function
+
+' Bouton « Concerné » : une question peut être rendue concernée par l'acheteur si
+' elle est masquée par la matrice ou par ses propres conditions, pas si c'est sa
+' rubrique (chapitre, thème, sous-thème) qui est non concernée
+Private Function ForcageApplicable(ByVal q As cQuestionSGO, ByVal pile As String) As Boolean
+    If Not q.ConcerneForce Or q.Systeme Or q.SousTheme = "" Then Exit Function
+    ForcageApplicable = ElementVisible(q.SousTheme, pile)
+End Function
+
+' Question masquée que l'acheteur peut rendre concernée (bouton « Concerné »)
+Public Function PeutEtreConcernee(ByVal q As cQuestionSGO) As Boolean
+    If q.Statut <> ST_MASQUEE Or q.Systeme Or q.SousTheme = "" Then Exit Function
+    PeutEtreConcernee = ElementVisible(q.SousTheme, "")
+End Function
+
+' Raison pour laquelle les règles masqueraient une question rendue concernée
+Public Function RaisonRegle(ByVal q As cQuestionSGO) As String
+    Dim cle As String, cnd As Variant, txt As String
+    If q.MotifRegle = NC_DIRECTION Then
+        RaisonRegle = "non concernée pour votre direction/univers"
+    ElseIf q.MotifRegle = MSG_STANDARD_NON_APPLICABLE Then
+        RaisonRegle = "non concernée au regard des réponses précédentes"
+    Else
+        cle = LCase$(q.Id)
+        If gConditions.Exists(cle) Then
+            For Each cnd In gConditions(cle)
+                If txt <> "" Then txt = txt & " et de "
+                txt = txt & gQuestions(cnd(0)).Id
+            Next cnd
+        End If
+        RaisonRegle = "non concernée au regard de la réponse à " & IIf(txt = "", "une question précédente", txt)
     End If
 End Function
 

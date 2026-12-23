@@ -27,7 +27,10 @@ Private Const LIBELLES_OFFRE As String = "N° de procédure;Libellé de la proc�
     "Assistant(e) support achat;Nom du chef produit;Nom du juriste;Pilote de l'offre (DPO / RPO / CPA / Leader);" & _
     "Nom du sponsor;Direction achat;Standard de direction;Standard d'univers;Version du référentiel;Créé le;Modifié le;Modifié par"
 Private Const ENTETES_REP As String = "question;libelle;reponse;reponse_saisie;difference;justification;" & _
-    "commentaire;standard_modifie;modifie_le"
+    "commentaire;standard_modifie;modifie_le;concerne_force"
+' Colonnes ajoutées après la mise en service : recréées sans le signaler à l'ouverture
+' d'un ancien DCO (concerne_force : bouton « Concerné », 11/12/2026)
+Private Const COLONNES_AJOUTEES As String = "concerne_force"
 
 Private Const FORMAT_DOSSIER As String = "2"           ' 1 : feuilles visibles (itération 6) ; 2 : protégé
 Private Const PROPRIETE As String = "SGO_Dossier"      ' marqueur d'un dossier SGO (propriété du classeur)
@@ -356,7 +359,8 @@ Private Function ReparerEntetes(ws As Worksheet) As String
             ws.Cells(1, n).NumberFormat = "@"
             ws.Cells(1, n).Value = h
             ws.Columns(n).NumberFormat = "@"
-            manquants = manquants & IIf(manquants = "", "", ", ") & h
+            If InStr(";" & COLONNES_AJOUTEES & ";", ";" & h & ";") = 0 Then _
+                manquants = manquants & IIf(manquants = "", "", ", ") & h
         End If
     Next h
     ReparerEntetes = manquants
@@ -397,6 +401,7 @@ Public Function ChargerReponses() As Long
             q.Commentaire = Champ(t, i, col, "commentaire")
             q.StandardModifie = (Champ(t, i, col, "standard_modifie") = "Oui")
             If IsDate(Champ(t, i, col, "modifie_le")) Then q.ModifieLe = CDate(Champ(t, i, col, "modifie_le"))
+            q.ConcerneForce = (Champ(t, i, col, "concerne_force") = "Oui")
             q.LigneDossier = i
         Else
             vus(id) = True
@@ -424,7 +429,8 @@ Public Sub EnregistrerQuestion(ByVal q As cQuestionSGO)
     q.ModifieLe = Now
     noms = Split(ENTETES_REP, ";")
     valeurs = Array(q.Id, q.Libelle, q.ReponseSaisie, IIf(q.Saisie, "Oui", "Non"), q.Difference, q.Justification, _
-                    q.Commentaire, IIf(q.StandardModifie, "Oui", "Non"), Format$(q.ModifieLe, "yyyy-mm-dd hh:nn"))
+                    q.Commentaire, IIf(q.StandardModifie, "Oui", "Non"), Format$(q.ModifieLe, "yyyy-mm-dd hh:nn"), _
+                    IIf(q.ConcerneForce, "Oui", "Non"))
     For j = 0 To UBound(noms)
         With ws.Cells(q.LigneDossier, col(noms(j)))
             .NumberFormat = "@"
@@ -493,6 +499,6 @@ Public Sub ArchiverReponses(ByVal motif As String)
     For Each k In gQuestions.Keys
         Set q = gQuestions(k)
         q.Saisie = False: q.ReponseSaisie = "": q.Difference = "": q.Justification = ""
-        q.Commentaire = "": q.StandardModifie = False: q.LigneDossier = 0
+        q.Commentaire = "": q.StandardModifie = False: q.ConcerneForce = False: q.LigneDossier = 0
     Next k
 End Sub

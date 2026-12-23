@@ -150,6 +150,7 @@ class Dossier:
     def __init__(self, ref, direction, univers):
         self.ref, self.d, self.u = ref, direction, univers
         self.saisies = {}          # id -> réponse saisie par l'acheteur
+        self.forcees = set()       # ids rendus concernés par l'acheteur (bouton « Concerné »)
 
     def evaluer(self):
         ref = self.ref
@@ -174,11 +175,28 @@ class Dossier:
             motif = masquee_par_standard(self.etat[q]["standard"])
             if not motif and not self.element_visible(q):
                 motif = NC_OFFRE
+            # Bouton « Concerné » (demande du CDP du 11/12/2026) : la question masquée
+            # par les règles redevient visible, spécifique à l'offre, vide tant que
+            # l'acheteur n'a pas répondu
+            self.etat[q]["motif_regle"] = ""
+            if motif and self.forcage_applicable(q):
+                self.etat[q]["motif_regle"], motif = motif, ""
+                self.etat[q]["niveau"] = "Sp"
+                if q not in self.saisies:
+                    self.etat[q]["reponse"] = reponse_initiale("Sp", "", r["mode"])
             self.etat[q]["motif"] = motif
             self.visible[q] = motif == ""
             e = self.etat[q]
             e["conformite"] = "" if motif else conformite(e["niveau"], e["standard"], e["reponse"],
                                                           r["mode"], r["operateur"])
+
+    def forcage_applicable(self, q, pile=()):
+        """Question rendue concernée par l'acheteur, masquée par la matrice ou par ses
+        propres conditions (pas par sa rubrique)."""
+        if q not in self.forcees or q not in self.ref.questions:
+            return False
+        sst = self.ref.questions[q]["sous_theme"]
+        return bool(sst) and self.element_visible(sst.lower(), pile)
 
     def element_visible(self, x, pile=()):
         """Visible si toutes ses conditions sont vraies, avec mères visibles, et si
@@ -189,6 +207,8 @@ class Dossier:
         for mere, op, crit in self.ref.conditions.get(x, []):
             if mere in self.visible:
                 vis_mere = self.visible[mere]
+            elif self.forcage_applicable(mere, pile):
+                vis_mere = True
             else:
                 vis_mere = masquee_par_standard(self.etat[mere]["standard"]) == "" and \
                     self.element_visible(mere, pile)
