@@ -190,6 +190,11 @@ Modifications dans `src/Maquette_Ecrans.bas` (même mode de test : `MaquetteEcra
 - Version simple retenue : sur une question masquée par la matrice ou par ses conditions, « Non concerné » devient « Concerné ». La question devient visible, **spécifique à l'offre** (sans comparaison au standard ni justification), vide tant que l'acheteur n'a pas répondu ; ses questions filles en tiennent compte. « Non concerné » la remet masquée. Pas de forçage pour une question dont la rubrique est non concernée.
 - Moteurs VBA et Python (copies conformes), colonne `concerne_force` du DCO, encadré « Question rendue concernée par vous », info-bulles du bouton (celle de « Non concerné » ne cite plus l'outil d'origine), tests unitaires VBA. Référentiel inchangé (version 5), équivalence : 0 écart.
 
+## Écran « Détail des lots » : analyse et maquette (28/12/2026)
+- **Analyse** de l'onglet « 10-Détail_Lots » de l'outil d'origine et de la macro `MettreAJourAllotissement` : une ligne par lot, environ 77 colonnes ; 27 questions de l'Élaboration recopiées dans chaque lot (ligne technique 5), 30 questions « Annexe 10 - Détail lots » qui renvoient au détail par lot (rattachement aux colonnes souvent flou), une trentaine de colonnes propres au lot.
+- **Principe retenu** : la réponse générale reste dans l'Élaboration ; l'écran ne sert qu'à ce qui varie d'un lot à l'autre. Réponse générale recopiée et modifiable par lot (« Différent pour ce lot », lien vivant) ; un champ par lot pour chaque question de renvoi ; champs propres au lot ; champs affichés selon les réponses (exemple : « Nombre de titulaires » seulement pour un lot en multi attribution).
+- **Maquette** `frmLots` (données d'exemple, non reliée au DCO) : liste des lots à gauche (écarts avec l'Élaboration), thèmes en onglets, détail du lot, vue tableau (tous les lots côte à côte), ajout et retrait de lots. Macro `MaquetteDetailLots`.
+
 ## Prochaines itérations (indicatif)
 | N° | Contenu |
 |---|---|

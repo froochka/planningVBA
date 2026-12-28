@@ -100,5 +100,8 @@ Points listés au fur et à mesure de leur examen avec l'utilisateur.
 
 ## Nouvel écran « Détail des lots » (analyse du 28/12/2026)
 
+- [x] Maquette `frmLots` (28/12/2026) : données d'exemple (3 lots), non reliée au DCO ni au moteur. Lancement : `CreerFormulairesSGO` (crée le formulaire vide), `ImporterVBA`, puis macro `MaquetteDetailLots`. À faire valider par le CDP.
+- [ ] Après validation de la maquette : rattachement définitif des 30 questions « renvoi » aux champs (par défaut, un champ par question), place des « marchés précédents » (colonnes A à I), conformité par lot (non prévue en première version), lien avec le CCAP (onglet 200).
+
 - [ ] Proposition restée sans réponse : enregistrer l'analyse de l'onglet « 10-Détail_Lots » et de la macro `MettreAJourAllotissement` dans `docs/analyse_detail_lots.md`.
 - [ ] Proposition restée sans réponse : tableau Excel de rapprochement à valider avec le CDP (une ligne par colonne de l'onglet : en-tête, question recopiée de la ligne 5, question « renvoi vers l'annexe » qui s'y rattache).

@@ -290,7 +290,7 @@ End Function
 ' -----------------------------------------------------------------------------
 Public Sub CreerFormulairesSGO()
     Dim nom As Variant, comp As Object, crees As String
-    For Each nom In Array("frmGarde", "frmSaisie")
+    For Each nom In Array("frmGarde", "frmSaisie", "frmLots")    ' frmLots : maquette Détail des lots
         Set comp = Nothing
         On Error Resume Next
         Set comp = ThisWorkbook.VBProject.VBComponents(CStr(nom))
