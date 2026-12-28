@@ -340,6 +340,7 @@ End Sub
 ' Détail du lot choisi, pour le thème choisi (droite)
 ' -----------------------------------------------------------------------------
 Private Sub ConstruireDetail()
+    If fraDet Is Nothing Then Exit Sub
     chargement = True
     LibererChamps                                    ' avant d'effacer les contrôles qu'ils écoutent
     fraDet.Controls.Clear
@@ -557,7 +558,10 @@ End Sub
 ' -----------------------------------------------------------------------------
 ' Boutons
 ' -----------------------------------------------------------------------------
+' L'ajout du premier onglet déclenche cet événement pendant la construction,
+' avant que le cadre du détail existe : on l'ignore alors
 Private Sub tsTheme_Change()
+    If fraDet Is Nothing Then Exit Sub
     themeSel = tsTheme.Value
     ConstruireDetail
 End Sub
