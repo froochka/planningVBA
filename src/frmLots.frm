@@ -13,17 +13,28 @@ Option Explicit
 '   V : question de l'Élaboration qui renvoie au détail par lot (« préciser par
 '       lot ») : un champ par lot ;
 '   L : champ propre au lot (objet, montants...) ; C : calcul ; M : remarque.
+'
+' Grands nombres de lots (version 2 de la maquette) : liste des lots dans une
+' ListBox (recherche, filtre, sélection multiple, plage « 1-50 »), saisie groupée
+' sur les lots sélectionnés, vue tableau avec une ligne par lot, bouton
+' « Simuler 300 lots » pour mesurer les temps d'affichage.
 ' =============================================================================
 
-Private Const MAX_LOTS As Long = 8
+Private Const MAX_LOTS As Long = 999
+Private Const NB_SIMULATION As Long = 300
 Private Const THEMES As String = "Lot et montants;Durée;Attribution;Pénalités;Garantie;Politiques publiques"
 
 Private WithEvents tsTheme As MSForms.TabStrip
+Private WithEvents lstLots As MSForms.ListBox
+Private WithEvents txtRecherche As MSForms.TextBox
+Private WithEvents chkEcarts As MSForms.CheckBox
+Private WithEvents txtPlage As MSForms.TextBox
+Private WithEvents btnPlage As MSForms.Label
 Private WithEvents btnAjouter As MSForms.Label
 Private WithEvents btnRetirer As MSForms.Label
+Private WithEvents btnSimuler As MSForms.Label
 Private WithEvents btnVue As MSForms.Label
 Private WithEvents btnFermer As MSForms.Label
-Private fraLots As Object
 Private fraDet As Object
 
 ' Champs
@@ -35,9 +46,11 @@ Private fGeneral() As String, fChoix() As String, fCondId() As String, fCondVal(
 Private nLots As Long, lotSel As Long, themeSel As Long, vueTableau As Boolean
 Private vals As Object                  ' "lot|champ" -> valeur
 Private diff As Object                  ' "lot|champ" -> True : différent de la réponse générale
-Private lignes As Collection            ' lignes cliquables de la liste des lots (cClicLigne)
+Private sel As Collection               ' lots sélectionnés (numéros) ; lotSel = le premier
+Private lotsAffiches() As Long          ' ligne de la liste -> numéro du lot
+Private nAffiches As Long
 Private champs As Collection            ' événements des champs (cChampLot)
-Private chargement As Boolean
+Private chargement As Boolean, majListe As Boolean
 Private M As Single, LH As Single, yDebut As Single
 
 ' -----------------------------------------------------------------------------
@@ -55,13 +68,14 @@ erreur:
 End Sub
 
 Private Sub Construire()
-    Dim W As Single, H As Single, wL As Single, xD As Single, wD As Single, y As Single, c As Object, t As Variant
+    Dim W As Single, H As Single, wL As Single, xD As Single, wD As Single, y As Single, yBas As Single
+    Dim c As Object, t As Variant
 
     Me.Caption = "DCO - Détail des lots   (maquette : données d'exemple)"
     Me.BackColor = uiCoulFond
-    UIDimensionner Me, 0.92, 760, 520, 1500, 950
+    UIDimensionner Me, 0.92, 760, 560, 1500, 950
     W = Me.InsideWidth: H = Me.InsideHeight
-    wL = UIBorne(W * 0.22, 190, 280)
+    wL = UIBorne(W * 0.26, 230, 330)
     xD = M + wL + 16: wD = W - xD - M
 
     UIFond Me, "lblBandeau", 0, 0, W, 44, uiBandeau
@@ -69,31 +83,50 @@ Private Sub Construire()
 
     ' Nombre de lots et boutons
     y = 54
-    UILbl Me, "lblNbLots", "", M + 4, y + 6, 330, LH, True
-    Set btnAjouter = UIBouton(Me, "btnAjouter", "+  Ajouter un lot", M + 340, y, 140, 28, 0)
-    Set btnRetirer = UIBouton(Me, "btnRetirer", "Retirer le dernier lot", M + 488, y, 160, 28, 0)
+    UILbl Me, "lblNbLots", "", M + 4, y + 6, 300, LH, True
+    Set btnAjouter = UIBouton(Me, "btnAjouter", "+  Ajouter un lot", M + 310, y, 130, 28, 0)
+    Set btnRetirer = UIBouton(Me, "btnRetirer", "Retirer le dernier lot", M + 448, y, 150, 28, 0)
+    Set btnSimuler = UIBouton(Me, "btnSimuler", "Simuler " & NB_SIMULATION & " lots", M + 606, y, 140, 28, 0)
+    btnSimuler.ControlTipText = "Remplace les lots par " & NB_SIMULATION & " lots d'exemple, pour mesurer les temps d'affichage"
     Set btnVue = UIBouton(Me, "btnVue", "Vue tableau", W - M - 150, y, 150, 28, 2)
-    btnVue.ControlTipText = "Tous les lots côte à côte pour le thème choisi"
+    btnVue.ControlTipText = "Tous les lots, une ligne par lot, pour le thème choisi"
 
     ' Légende des trois sortes de champs
     y = y + 38
     Legende Me, "lgR", M + 4, y, uiBleuStatut, "Réponse générale de l'Élaboration, modifiable pour un lot"
     Legende Me, "lgV", M + 4 + 330, y, uiOrange, "Question de l'Élaboration à préciser par lot"
     Legende Me, "lgL", M + 4 + 620, y, uiGris, "Propre au lot"
+    Set c = UILbl(Me, "lblPerf", "", W - M - 300, y, 300, LH, False, -1, uiGris)
+    c.TextAlign = 3                                  ' à droite
 
-    ' Liste des lots (gauche)
+    ' Liste des lots (gauche) : recherche, filtre, liste, sélection par plage
     y = y + LH + 14
+    yBas = H - 52
     UISection Me, "secLots", "LOTS", M, y, wL
-    Set fraLots = Cadre(Me, "fraLots", M, y + 22, wL, H - (y + 22) - 52)
+    UILbl Me, "lblRecherche", "Rechercher un lot (numéro ou mot de l'objet)", M, y + 22, wL, LH, False, -1, uiGris
+    Set txtRecherche = UITxt(Me, "txtRecherche", "", M, y + 22 + LH + 2, wL, LH + 8)
+    Set chkEcarts = UICtl(Me, "Forms.CheckBox.1", "chkEcarts", M, y + 22 + 2 * LH + 14, wL, LH + 4)
+    chkEcarts.Caption = "Lots différents de l'Élaboration seulement"
+    chkEcarts.BackStyle = 0
+    Set lstLots = UIListe(Me, "lstLots", M, y + 22 + 3 * LH + 24, wL, _
+                          yBas - 2 * LH - 34 - (y + 22 + 3 * LH + 24), "55 pt;" & CLng(wL - 125) & " pt;50 pt")
+    lstLots.MultiSelect = 2                          ' étendue : Ctrl + clic, Maj + clic
+    lstLots.ControlTipText = "Ctrl + clic ou Maj + clic : plusieurs lots (saisie groupée)"
+    UILbl Me, "lblPlage", "Sélectionner les lots :", M, yBas - 2 * LH - 22, 130, LH, False, -1, uiGris
+    Set txtPlage = UITxt(Me, "txtPlage", "", M + 130, yBas - 2 * LH - 26, wL - 130 - 96, LH + 8)
+    txtPlage.ControlTipText = "Exemple : 1-50, 75, 80-90"
+    Set btnPlage = UIBouton(Me, "btnPlage", "Sélectionner", M + wL - 90, yBas - 2 * LH - 26, 90, LH + 8, 0)
+    UILbl Me, "lblAide", "Exemple : 1-50, 75 ; ou Ctrl / Maj + clic dans la liste", M, yBas - LH - 10, wL, LH, False, -2, uiGrisClair
 
     ' Thèmes et détail (droite)
+    Set fraDet = Nothing
     Set tsTheme = UICtl(Me, "Forms.TabStrip.1", "tsTheme", xD, y, wD, LH + 12)
     tsTheme.Style = 1                                ' boutons, comme l'écran de saisie
     tsTheme.Tabs.Clear
     For Each t In Split(THEMES, ";")
         tsTheme.Tabs.Add "t" & tsTheme.Tabs.Count, CStr(t)
     Next t
-    Set fraDet = Cadre(Me, "fraDet", xD, y + LH + 16, wD, H - (y + LH + 16) - 52)
+    Set fraDet = Cadre(Me, "fraDet", xD, y + LH + 16, wD, yBas - (y + LH + 16))
 
     ' Pied de page
     UILbl Me, "lblMaquette", "Maquette : données d'exemple, rien n'est enregistré. Les réponses générales viennent " & _
@@ -102,8 +135,9 @@ Private Sub Construire()
           False, -1, uiGris
     Set btnFermer = UIBouton(Me, "btnFermer", "Fermer", W - M - 120, H - 40, 120, 30, 1)
 
-    lotSel = 1: themeSel = 0
-    ConstruireListeLots
+    themeSel = 0
+    Set sel = New Collection: sel.Add 1: lotSel = 1
+    RemplirListe
     ConstruireDetail
 End Sub
 
@@ -207,6 +241,23 @@ Private Sub Differencier(ByVal k As Long, ByVal i As Long, ByVal valeur As Strin
     vals(k & "|" & i) = valeur
 End Sub
 
+' 300 lots d'exemple : la plupart suivent l'Élaboration, quelques-uns s'en écartent
+Private Sub Simuler()
+    Dim k As Long
+    vals.RemoveAll: diff.RemoveAll
+    nLots = NB_SIMULATION
+    For k = 1 To nLots
+        Remplir k, Array(1, "Prestation n° " & k & IIf(k Mod 3 = 0, " - maintenance", IIf(k Mod 3 = 1, " - fourniture", " - service")), _
+                         2, CStr(10000 * (k Mod 50 + 1)), 3, "1,5", 13, CStr(100 * (k Mod 20 + 1)), 14, "0,1")
+        If k Mod 7 = 0 Then Differencier k, 7, "3 reconductions"
+        If k Mod 10 = 0 Then
+            Differencier k, 11, "Multi attribué"
+            vals(k & "|12") = "2 titulaires"
+        End If
+        If k Mod 25 = 0 Then Differencier k, 17, "Non, durée spécifique applicable"
+    Next k
+End Sub
+
 ' -----------------------------------------------------------------------------
 ' Règles
 ' -----------------------------------------------------------------------------
@@ -278,69 +329,135 @@ Private Function Calcul(ByVal k As Long, ByVal i As Long) As String
     End Select
 End Function
 
+Private Function EstSelectionne(ByVal k As Long) As Boolean
+    Dim v As Variant
+    For Each v In sel
+        If v = k Then EstSelectionne = True: Exit Function
+    Next v
+End Function
+
 ' -----------------------------------------------------------------------------
-' Liste des lots (gauche)
+' Liste des lots (gauche) : ListBox, rapide même avec des centaines de lots
 ' -----------------------------------------------------------------------------
-Private Sub ConstruireListeLots()
-    Dim k As Long, y As Single, w As Single, h As Single, ligne As cClicLigne, c As Object
-    LibererLots                                      ' avant d'effacer les contrôles qu'elles écoutent
-    fraLots.Controls.Clear
-    Set lignes = New Collection
-    w = fraLots.InsideWidth - 4
-    h = 3 * LH + 12
-    y = 0
+Private Sub RemplirListe()
+    Dim k As Long, n As Long, r As Long, filtre As String, objet As String, garder As Boolean, ecarts As Long
+    Dim t() As Variant
+    filtre = LCase$(Trim$(txtRecherche.Text))
+    ReDim lotsAffiches(1 To nLots + 1)
+    ' 1. lots retenus par la recherche et le filtre
+    n = 0
     For k = 1 To nLots
-        UIFond fraLots, "L" & k & "_fond", 0, y, w, h, uiBlanc
-        UIFond fraLots, "L" & k & "_barre", 0, y, 4, h, uiBlanc
-        UILbl fraLots, "L" & k & "_t", "Lot " & k, 12, y + 4, w - 16, LH, True
-        UILbl fraLots, "L" & k & "_o", "", 12, y + 4 + LH, w - 16, LH, False, -1, uiGris
-        UILbl fraLots, "L" & k & "_i", "", 12, y + 6 + 2 * LH, w - 16, LH, False, -2, uiGris
-        UIFond fraLots, "L" & k & "_trait", 0, y + h - 1, w, 1, uiLigne
-        Set ligne = New cClicLigne
-        Set ligne.Zone = UILbl(fraLots, "L" & k & "_zone", "", 0, y, w, h)
-        Set ligne.Formulaire = Me
-        ligne.Liste = "L"
-        ligne.Index = k
-        lignes.Add ligne
-        y = y + h
+        garder = True
+        If filtre <> "" Then garder = (CStr(k) = filtre) Or (InStr(1, LCase$(Valeur(k, 1)), filtre) > 0)
+        If garder And chkEcarts.Value Then garder = (CompterEcarts(k) > 0)
+        If garder Then n = n + 1: lotsAffiches(n) = k
     Next k
-    fraLots.ScrollHeight = y + 4
-    Me.Controls("lblNbLots").Caption = "Nombre de lots : " & nLots & "   (question El88b de l'Élaboration)"
+    nAffiches = n
+    ' 2. lignes de la liste, envoyées en une fois (rapide même avec des centaines de lots)
+    majListe = True
+    lstLots.Clear
+    If n > 0 Then
+        ReDim t(0 To n - 1, 0 To 2)
+        For r = 1 To n
+            k = lotsAffiches(r)
+            objet = Valeur(k, 1)
+            ecarts = CompterEcarts(k)
+            t(r - 1, 0) = "Lot " & k
+            t(r - 1, 1) = IIf(objet = "", "(objet à renseigner)", objet)
+            t(r - 1, 2) = IIf(ecarts = 0, "", ecarts & " écart" & IIf(ecarts > 1, "s", ""))
+        Next r
+        lstLots.List = t
+        For r = 0 To n - 1
+            If EstSelectionne(lotsAffiches(r + 1)) Then lstLots.Selected(r) = True
+        Next r
+    End If
+    majListe = False
+    Me.Controls("lblNbLots").Caption = "Nombre de lots : " & nLots & IIf(n < nLots, "  (" & n & " affichés)", "") & _
+                                       "   ·   question El88b"
     UIBoutonActif Me, "btnAjouter", nLots < MAX_LOTS
     UIBoutonActif Me, "btnRetirer", nLots > 1
-    MajListeLots
 End Sub
 
-' Mise à jour sur place (couleurs, objet, écarts) : la liste n'est pas reconstruite
-Private Sub MajListeLots()
-    Dim k As Long, n As Long, objet As String
-    On Error Resume Next
-    For k = 1 To nLots
-        objet = Valeur(k, 1)
-        n = CompterEcarts(k)
-        fraLots.Controls("L" & k & "_fond").BackColor = IIf(k = lotSel, uiBleuClair, uiBlanc)
-        fraLots.Controls("L" & k & "_barre").BackColor = IIf(k = lotSel, uiAction, uiBlanc)
-        fraLots.Controls("L" & k & "_o").Caption = IIf(objet = "", "(objet à renseigner)", objet)
-        fraLots.Controls("L" & k & "_i").Caption = IIf(n = 0, "Identique à l'Élaboration", _
-                                                       n & " réponse" & IIf(n > 1, "s", "") & " différente" & _
-                                                       IIf(n > 1, "s", "") & " de l'Élaboration")
-        fraLots.Controls("L" & k & "_i").ForeColor = IIf(n = 0, uiGris, uiOrange)
-    Next k
+
+' Mise à jour sur place des lignes des lots sélectionnés (objet, écarts)
+Private Sub MajLignesSelection()
+    Dim r As Long, k As Long, objet As String, ecarts As Long
+    majListe = True
+    For r = 1 To nAffiches
+        k = lotsAffiches(r)
+        If EstSelectionne(k) Then
+            objet = Valeur(k, 1)
+            ecarts = CompterEcarts(k)
+            lstLots.List(r - 1, 1) = IIf(objet = "", "(objet à renseigner)", objet)
+            lstLots.List(r - 1, 2) = IIf(ecarts = 0, "", ecarts & " écart" & IIf(ecarts > 1, "s", ""))
+        End If
+    Next r
+    majListe = False
 End Sub
 
-' Clic sur un lot (cClicLigne)
-Public Sub LigneCliquee(ByVal liste As String, ByVal index As Long)
-    If liste <> "L" Or index = lotSel Then Exit Sub
-    lotSel = index
-    MajListeLots
+Private Sub lstLots_Change()
+    Dim r As Long
+    If majListe Then Exit Sub
+    Set sel = New Collection
+    For r = 0 To lstLots.ListCount - 1
+        If lstLots.Selected(r) Then sel.Add lotsAffiches(r + 1)
+    Next r
+    If sel.Count = 0 Then Exit Sub                   ' rien de sélectionné : on garde le détail affiché
+    lotSel = sel(1)
     If Not vueTableau Then ConstruireDetail
+End Sub
+
+Private Sub txtRecherche_Change()
+    RemplirListe
+    If vueTableau Then ConstruireDetail
+End Sub
+
+Private Sub chkEcarts_Click()
+    RemplirListe
+    If vueTableau Then ConstruireDetail
+End Sub
+
+' Sélection par plage : « 1-50, 75, 80-90 »
+Private Sub btnPlage_Click()
+    Dim morceau As Variant, a As Long, b As Long, k As Long, p As Variant, r As Long, vus As Object
+    Set vus = CreateObject("Scripting.Dictionary")
+    For Each morceau In Split(Replace(txtPlage.Text, ";", ","), ",")
+        p = Split(Trim$(CStr(morceau)), "-")
+        If UBound(p) >= 0 Then
+            a = Val(p(0)): b = IIf(UBound(p) >= 1, Val(p(UBound(p))), a)
+            If a > b Then k = a: a = b: b = k
+            If a < 1 Then a = 1
+            If b > nLots Then b = nLots
+            For k = a To b
+                vus(k) = True
+            Next k
+        End If
+    Next morceau
+    If vus.Count = 0 Then
+        MsgBox "Aucun lot reconnu. Exemple : 1-50, 75, 80-90", vbInformation, "DCO"
+        Exit Sub
+    End If
+    ' La plage porte sur tous les lots : recherche et filtre sont retirés
+    majListe = True
+    txtRecherche.Text = ""
+    chkEcarts.Value = False
+    majListe = False
+    Set sel = New Collection
+    For Each p In vus.Keys
+        sel.Add CLng(p)
+    Next p
+    lotSel = sel(1)
+    RemplirListe
+    ConstruireDetail
 End Sub
 
 ' -----------------------------------------------------------------------------
 ' Détail du lot choisi, pour le thème choisi (droite)
 ' -----------------------------------------------------------------------------
 Private Sub ConstruireDetail()
+    Dim debut As Single
     If fraDet Is Nothing Then Exit Sub
+    debut = Timer
     chargement = True
     LibererChamps                                    ' avant d'effacer les contrôles qu'ils écoutent
     fraDet.Controls.Clear
@@ -353,18 +470,39 @@ Private Sub ConstruireDetail()
         Placer
     End If
     chargement = False
+    Me.Controls("lblPerf").Caption = "Affiché en " & Format$(Timer - debut, "0.00") & " s"
 End Sub
 
 Private Function LargeurUtile() As Single
     LargeurUtile = UIBorne(fraDet.InsideWidth - 2 * M - 20, 300, 1200)
 End Function
 
+' Titre du détail : le lot, ou les lots sélectionnés (saisie groupée)
+Private Function TitreSelection() As String
+    Dim v As Variant, txt As String, n As Long
+    If sel.Count <= 1 Then
+        TitreSelection = "Lot " & lotSel & IIf(Valeur(lotSel, 1) = "", "", "  ·  " & Valeur(lotSel, 1))
+        Exit Function
+    End If
+    For Each v In sel
+        n = n + 1
+        If n <= 6 Then txt = txt & IIf(txt = "", "", ", ") & v
+    Next v
+    TitreSelection = sel.Count & " lots sélectionnés (" & txt & IIf(sel.Count > 6, ", ...", "") & ")"
+End Function
+
 Private Sub ConstruireChamps()
-    Dim i As Long, wI As Single, c As Object, h As cChampLot, objet As String, coul As Long, sousTitre As String
+    Dim i As Long, wI As Single, c As Object, h As cChampLot, coul As Long, sousTitre As String
     wI = LargeurUtile()
-    objet = Valeur(lotSel, 1)
-    UILbl fraDet, "lblLot", "Lot " & lotSel & IIf(objet = "", "", "  ·  " & objet), M, 8, wI, UILigneH(2), True, 2
-    yDebut = 8 + UILigneH(2) + 14
+    UILbl fraDet, "lblLot", TitreSelection(), M, 8, wI, UILigneH(2), True, 2
+    yDebut = 8 + UILigneH(2) + 8
+    If sel.Count > 1 Then
+        Set c = UILbl(fraDet, "lblGroupe", "Saisie groupée : chaque modification s'applique aux " & sel.Count & _
+                      " lots sélectionnés. Valeurs affichées : celles du lot " & lotSel & ".", _
+                      M, yDebut, wI, 2 * LH, False, -1, uiOrange)
+        yDebut = yDebut + 2 * LH + 6
+    End If
+    yDebut = yDebut + 6
     For i = 1 To nF
         If fTheme(i) = themeSel Then
             Select Case fGenre(i)
@@ -493,25 +631,31 @@ Private Sub Placer()
     fraDet.ScrollHeight = y + LH + 24
 End Sub
 
-' Événement d'un champ (cChampLot)
+' Événement d'un champ (cChampLot) : appliqué à tous les lots sélectionnés
 Public Sub ChampModifie(ByVal i As Long, ByVal quoi As String)
-    Dim cle As String, ctl As Object
+    Dim cle As String, ctl As Object, v As Variant, coche As Boolean, valeurSaisie As String
     If chargement Then Exit Sub
-    cle = lotSel & "|" & i
     Set ctl = fraDet.Controls("F" & i & "_in")
     If quoi = "chk" Then
-        diff(cle) = CBool(fraDet.Controls("F" & i & "_chk").Value)
-        If diff(cle) And Not vals.Exists(cle) Then vals(cle) = fGeneral(i)
+        coche = CBool(fraDet.Controls("F" & i & "_chk").Value)
+        For Each v In sel
+            cle = v & "|" & i
+            diff(cle) = coche
+            If coche And Not vals.Exists(cle) Then vals(cle) = fGeneral(i)
+        Next v
         chargement = True
-        ctl.Value = IIf(diff(cle), vals(cle), fGeneral(i))
+        If coche Then ctl.Value = vals(lotSel & "|" & i) Else ctl.Value = fGeneral(i)
         chargement = False
     Else
-        vals(cle) = CStr(ctl.Value)
+        valeurSaisie = CStr(ctl.Value)
+        For Each v In sel
+            vals(v & "|" & i) = valeurSaisie
+        Next v
     End If
     MajCalculs
     Placer
-    MajListeLots
-    If i = 1 Then fraDet.Controls("lblLot").Caption = "Lot " & lotSel & IIf(Valeur(lotSel, 1) = "", "", "  ·  " & Valeur(lotSel, 1))
+    MajLignesSelection
+    If i = 1 Then fraDet.Controls("lblLot").Caption = TitreSelection()
 End Sub
 
 Private Sub MajCalculs()
@@ -522,37 +666,47 @@ Private Sub MajCalculs()
     Next i
 End Sub
 
-' Vue tableau : tous les lots côte à côte pour le thème choisi (lecture seule)
+' Vue tableau : une ligne par lot (lots affichés dans la liste), une colonne par
+' champ du thème. Lecture seule ; rapide même avec des centaines de lots.
 Private Sub ConstruireTableau()
-    Dim lst As Object, i As Long, k As Long, wI As Single, wCol As Single, larg As String, v As String, c As Object
+    Dim lst As Object, i As Long, r As Long, k As Long, wI As Single, larg As String, v As String, c As Object
+    Dim cols() As Long, nc As Long, t() As Variant, j As Long
     wI = LargeurUtile()
-    Set c = UILbl(fraDet, "lblTab", "Vue d'ensemble du thème « " & Split(THEMES, ";")(themeSel) & " ». " & _
-                  "« (différent) » : réponse différente de l'Élaboration. Pour modifier un lot : « Vue par lot ».", _
-                  M, 8, wI, 2 * LH, False, -1, uiGris)
-    wCol = UIBorne((wI - 230) / nLots, 90, 400)
-    larg = "230 pt"
-    For k = 1 To nLots
-        larg = larg & ";" & CLng(wCol) & " pt"
-    Next k
-    Set lst = UIListe(fraDet, "lstTab", M, 8 + 2 * LH + 8, wI, fraDet.InsideHeight - (2 * LH + 32), larg)
-    lst.AddItem "CHAMP"
-    For k = 1 To nLots
-        lst.List(0, k) = UCase$("Lot " & k)
-    Next k
     For i = 1 To nF
         If fTheme(i) = themeSel And fGenre(i) <> "M" Then
-            lst.AddItem fLib(i)
-            For k = 1 To nLots
-                If Not ChampVisible(k, i) Then
-                    v = "(non concerné)"
-                Else
-                    v = Valeur(k, i)
-                    If Ecart(k, i) Then v = v & "  (différent)"
-                End If
-                lst.List(lst.ListCount - 1, k) = v
-            Next k
+            nc = nc + 1
+            ReDim Preserve cols(1 To nc)
+            cols(nc) = i
         End If
     Next i
+    Set c = UILbl(fraDet, "lblTab", "Thème « " & Split(THEMES, ";")(themeSel) & " » : " & nAffiches & " lot" & _
+                  IIf(nAffiches > 1, "s", "") & ". « (différent) » : réponse différente de l'Élaboration. " & _
+                  "Pour modifier : « Vue par lot ».", M, 8, wI, 2 * LH, False, -1, uiGris)
+    larg = "55 pt"
+    For j = 1 To nc
+        larg = larg & ";" & CLng(UIBorne((wI - 60) / nc, 80, 400)) & " pt"
+    Next j
+    Set lst = UIListe(fraDet, "lstTab", M, 8 + 2 * LH + 8, wI, fraDet.InsideHeight - (2 * LH + 32), larg)
+    ReDim t(0 To nAffiches, 0 To nc)
+    t(0, 0) = "LOT"
+    For j = 1 To nc
+        t(0, j) = UCase$(fLib(cols(j)))
+    Next j
+    For r = 1 To nAffiches
+        k = lotsAffiches(r)
+        t(r, 0) = "Lot " & k
+        For j = 1 To nc
+            i = cols(j)
+            If Not ChampVisible(k, i) Then
+                v = "(non concerné)"
+            Else
+                v = Valeur(k, i)
+                If Ecart(k, i) Then v = v & "  (différent)"
+            End If
+            t(r, j) = v
+        Next j
+    Next r
+    lst.List = t
 End Sub
 
 ' -----------------------------------------------------------------------------
@@ -575,8 +729,8 @@ End Sub
 Private Sub btnAjouter_Click()
     If nLots >= MAX_LOTS Then Exit Sub
     nLots = nLots + 1
-    lotSel = nLots
-    ConstruireListeLots
+    Set sel = New Collection: sel.Add nLots: lotSel = nLots
+    RemplirListe
     ConstruireDetail
 End Sub
 
@@ -589,28 +743,29 @@ Private Sub btnRetirer_Click()
         If diff.Exists(nLots & "|" & i) Then diff.Remove nLots & "|" & i
     Next i
     nLots = nLots - 1
-    If lotSel > nLots Then lotSel = nLots
-    ConstruireListeLots
+    Set sel = New Collection: sel.Add IIf(lotSel > nLots, nLots, lotSel): lotSel = sel(1)
+    RemplirListe
     ConstruireDetail
+End Sub
+
+Private Sub btnSimuler_Click()
+    Dim debut As Single
+    If MsgBox("Remplacer les lots par " & NB_SIMULATION & " lots d'exemple ?", vbYesNo + vbQuestion, "DCO") = vbNo Then Exit Sub
+    debut = Timer
+    Simuler
+    Set sel = New Collection: sel.Add 1: lotSel = 1
+    RemplirListe
+    ConstruireDetail
+    Me.Controls("lblPerf").Caption = NB_SIMULATION & " lots générés et affichés en " & Format$(Timer - debut, "0.00") & " s"
 End Sub
 
 Private Sub btnFermer_Click()
     Unload Me
 End Sub
 
-' Les objets d'événements (cClicLigne, cChampLot) gardent une référence aux
-' contrôles et au formulaire : on les libère avant d'effacer un cadre (sinon
-' Controls.Clear échoue), et à la fermeture
-Private Sub LibererLots()
-    Dim i As Long
-    If lignes Is Nothing Then Exit Sub
-    For i = lignes.Count To 1 Step -1
-        Set lignes(i).Formulaire = Nothing
-        Set lignes(i).Zone = Nothing
-        lignes.Remove i
-    Next i
-End Sub
-
+' Les objets d'événements (cChampLot) gardent une référence aux contrôles et au
+' formulaire : on les libère avant d'effacer le cadre (sinon Controls.Clear
+' échoue), et à la fermeture
 Private Sub LibererChamps()
     Dim i As Long
     If champs Is Nothing Then Exit Sub
@@ -625,5 +780,4 @@ End Sub
 
 Private Sub UserForm_Terminate()
     LibererChamps
-    LibererLots
 End Sub
