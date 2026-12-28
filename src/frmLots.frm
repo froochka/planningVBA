@@ -495,18 +495,20 @@ End Function
 
 Private Sub ConstruireChamps()
     Dim i As Long, wI As Single, c As Object, h As cChampLot, coul As Long, sousTitre As String
+    Dim etat As Long, mult As Boolean, txtMult As String
     wI = LargeurUtile()
     UILbl fraDet, "lblLot", TitreSelection(), M, 8, wI, UILigneH(2), True, 2
     yDebut = 8 + UILigneH(2) + 8
     If sel.Count > 1 Then
         Set c = UILbl(fraDet, "lblGroupe", "Saisie groupée : chaque modification s'applique aux " & sel.Count & _
-                      " lots sélectionnés. Valeurs affichées : celles du lot " & lotSel & ".", _
-                      M, yDebut, wI, 2 * LH, False, -1, uiOrange)
+                      " lots sélectionnés. « Plusieurs valeurs » : les lots sélectionnés n'ont pas tous la même réponse ; " & _
+                      "elle ne change que si vous en saisissez une.", M, yDebut, wI, 2 * LH, False, -1, uiOrange)
         yDebut = yDebut + 2 * LH + 6
     End If
     yDebut = yDebut + 6
     For i = 1 To nF
         If fTheme(i) = themeSel Then
+            EtatSelection i, etat, mult, txtMult
             Select Case fGenre(i)
                 Case "R": coul = uiBleuStatut
                     sousTitre = "Réponse générale de l'Élaboration (" & fId(i) & "), modifiable pour ce lot"
@@ -515,55 +517,106 @@ Private Sub ConstruireChamps()
                 Case "C": coul = uiGris: sousTitre = "Calcul automatique"
                 Case Else: coul = uiGris: sousTitre = "Propre au lot"
             End Select
-            Set c = UIFond(fraDet, "F" & i & "_barre", M, 0, 4, 10, coul): c.Tag = i & ";0;B"
+            Set c = UIFond(fraDet, "F" & i & "_barre", M, 0, 4, 10, coul): c.Tag = i & ";barre"
             If fGenre(i) = "M" Then
                 Set c = UILbl(fraDet, "F" & i & "_lib", fLib(i), M + 12, 0, wI - 12, 2 * LH, False, -1, uiGris)
-                c.Font.Italic = True: c.Tag = i & ";0;"
+                c.Font.Italic = True: c.Tag = i & ";lib"
             Else
-                Set c = UILbl(fraDet, "F" & i & "_lib", fLib(i), M + 12, 0, wI - 12, LH, True): c.Tag = i & ";0;"
-                Set c = UILbl(fraDet, "F" & i & "_st", sousTitre, M + 12, 0, wI - 12, LH, False, -2, coul)
-                c.Tag = i & ";" & Pos(LH + 2) & ";"
+                Set c = UILbl(fraDet, "F" & i & "_lib", fLib(i), M + 12, 0, wI - 12, LH, True): c.Tag = i & ";lib"
+                Set c = UILbl(fraDet, "F" & i & "_st", sousTitre, M + 12, 0, wI - 12, LH, False, -2, coul): c.Tag = i & ";st"
+                Set c = UILbl(fraDet, "F" & i & "_mult", "", M + 12, 0, wI - 12, 2 * LH, False, -1, uiOrange)
+                c.Tag = i & ";mult"
                 Set h = New cChampLot
                 Set h.Formulaire = Me: h.Index = i
                 Select Case fGenre(i)
                     Case "R"
                         Set c = UILbl(fraDet, "F" & i & "_gen", "Réponse générale : " & fGeneral(i), M + 12, 0, wI - 210, 2 * LH)
-                        c.Tag = i & ";" & Pos(2 * LH + 6) & ";"
+                        c.Tag = i & ";gen"
                         Set c = UICtl(fraDet, "Forms.CheckBox.1", "F" & i & "_chk", M + wI - 190, 0, 190, LH + 4)
                         c.Caption = "Différent pour ce lot": c.BackStyle = 0
-                        c.Value = EstDifferent(lotSel, i)
-                        c.Tag = i & ";" & Pos(2 * LH + 4) & ";"
+                        If etat = -1 Then
+                            c.TripleState = True: c.Value = Null           ' différent pour une partie de la sélection
+                        Else
+                            c.Value = (etat = 1)
+                        End If
+                        c.Tag = i & ";chk"
                         Set h.Chk = c
-                        Set c = Saisie(i, wI)
-                        c.Tag = i & ";" & Pos(4 * LH + 10) & ";D"
+                        Set c = Saisie(i, wI, mult)
+                        c.Tag = i & ";in"
                     Case "C"
-                        Set c = UILbl(fraDet, "F" & i & "_val", Calcul(lotSel, i), M + 12, 0, wI - 12, LH, True)
-                        c.Tag = i & ";" & Pos(2 * LH + 6) & ";"
+                        Set c = UILbl(fraDet, "F" & i & "_val", "", M + 12, 0, wI - 12, LH, True)
+                        c.Tag = i & ";val"
                     Case Else
-                        Set c = Saisie(i, wI)
-                        c.Tag = i & ";" & Pos(2 * LH + 6) & ";"
+                        Set c = Saisie(i, wI, mult)
+                        c.Tag = i & ";in"
                 End Select
                 If fGenre(i) <> "C" Then
                     If TypeName(c) = "ComboBox" Then Set h.Cbo = c Else Set h.Txt = c
                 End If
                 champs.Add h
             End If
-            Set c = UIFond(fraDet, "F" & i & "_sep", M, 0, wI, 1, uiLigne): c.Tag = i & ";S;"
+            Set c = UIFond(fraDet, "F" & i & "_sep", M, 0, wI, 1, uiLigne): c.Tag = i & ";sep"
         End If
     Next i
     UILbl fraDet, "lblMasques", "", M + 12, 0, wI - 12, LH, False, -1, uiGris
 End Sub
 
-' Écart vertical d'un contrôle dans sa ligne, écrit avec un point (relu par Val)
-Private Function Pos(ByVal dy As Single) As String
-    Pos = Trim$(Str$(dy))
+' État d'un champ sur la sélection : etat = 1 tous les lots différenciés, 0 aucun,
+' -1 une partie ; mult = les lots visibles n'ont pas tous la même valeur, avec
+' le détail dans txt (« 2 reconductions (40 lots), 3 reconductions (10 lots) »)
+Private Sub EtatSelection(ByVal i As Long, ByRef etat As Long, ByRef mult As Boolean, ByRef txt As String)
+    Dim v As Variant, k As Long, nDiff As Long, nVus As Long, cpt As Object, cle As Variant, s As String, j As Long
+    Dim cles As Variant, maxi As Long, iMax As Long, valeurs As String
+    Set cpt = CreateObject("Scripting.Dictionary")
+    For Each v In sel
+        k = v
+        If EstDifferent(k, i) Then nDiff = nDiff + 1
+        If ChampVisible(k, i) Then
+            nVus = nVus + 1
+            s = Trim$(Valeur(k, i))
+            cpt(s) = cpt(s) + 1
+        End If
+    Next v
+    If nDiff = 0 Then
+        etat = 0
+    ElseIf nDiff = sel.Count Then
+        etat = 1
+    Else
+        etat = -1
+    End If
+    mult = (cpt.Count > 1)
+    txt = ""
+    If Not mult Then Exit Sub
+    If cpt.Count > 3 Then
+        txt = "Plusieurs valeurs : " & cpt.Count & " réponses différentes selon les lots."
+        Exit Sub
+    End If
+    ' Les valeurs, de la plus fréquente à la moins fréquente
+    cles = cpt.Keys
+    For j = 1 To cpt.Count
+        maxi = -1
+        For k = 0 To UBound(cles)
+            If Not IsEmpty(cles(k)) Then
+                If cpt(cles(k)) > maxi Then maxi = cpt(cles(k)): iMax = k
+            End If
+        Next k
+        s = cles(iMax)
+        valeurs = valeurs & IIf(valeurs = "", "", ", ") & IIf(s = "", "(vide)", Abreger(s, 45)) & _
+                  " (" & maxi & " lot" & IIf(maxi > 1, "s", "") & ")"
+        cles(iMax) = Empty
+    Next j
+    txt = "Plusieurs valeurs : " & valeurs
+End Sub
+
+Private Function Abreger(ByVal s As String, ByVal n As Long) As String
+    If Len(s) > n Then Abreger = Left$(s, n - 1) & ChrW(&H2026) Else Abreger = s
 End Function
 
-' Zone de saisie du lot : liste si la question a des choix, sinon texte
-Private Function Saisie(ByVal i As Long, ByVal wI As Single) As Object
+' Zone de saisie : liste si la question a des choix, sinon texte. Vide quand les
+' lots sélectionnés n'ont pas tous la même valeur.
+Private Function Saisie(ByVal i As Long, ByVal wI As Single, ByVal mult As Boolean) As Object
     Dim c As Object, v As String
-    v = Valeur(lotSel, i)
-    If fGenre(i) = "R" And Not EstDifferent(lotSel, i) Then v = fGeneral(i)
+    If Not mult Then v = Valeur(lotSel, i)
     If fChoix(i) <> "" Then
         Set c = UICombo(fraDet, "F" & i & "_in", M + 12, 0, UIBorne(wI - 12, 200, 620), LH + 8, Split(fChoix(i), "|"))
         On Error Resume Next                         ' valeur absente de la liste : laissée vide
@@ -575,31 +628,51 @@ Private Function Saisie(ByVal i As Long, ByVal wI As Single) As Object
     Set Saisie = c
 End Function
 
-Private Function HauteurChamp(ByVal i As Long, ByVal different As Boolean) As Single
-    Select Case fGenre(i)
-        Case "R": HauteurChamp = 4 * LH + 8 + IIf(different, LH + 16, 0)
-        Case "C": HauteurChamp = 3 * LH + 10
-        Case "M": HauteurChamp = 2 * LH + 4
-        Case Else: HauteurChamp = 3 * LH + 18
-    End Select
-End Function
-
-' Place les champs du thème : masque ceux dont la condition n'est pas remplie pour
-' le lot, et la zone de saisie d'une réponse générale non différenciée. Les
-' contrôles sont déplacés ou masqués, jamais supprimés (ils peuvent être à
-' l'origine de l'événement en cours).
+' Place les champs du thème. Chaque contrôle porte dans Tag son champ et son rôle
+' (lib, st, mult, gen, chk, in, val, barre, sep) ; la hauteur d'une ligne dépend
+' de la mention « Plusieurs valeurs » et de la zone de saisie d'une réponse
+' générale différenciée. Les contrôles sont déplacés ou masqués, jamais supprimés
+' (ils peuvent être à l'origine de l'événement en cours).
 Private Sub Placer()
-    Dim c As Object, p As Variant, i As Long, y As Single, vis As Boolean, nMasques As Long, conditions As String
-    Dim tops() As Single, visibles() As Boolean, diffs() As Boolean
-    ReDim tops(1 To nF): ReDim visibles(1 To nF): ReDim diffs(1 To nF)
+    Dim c As Object, p As Variant, i As Long, y As Single, nMasques As Long, conditions As String, v As Variant
+    Dim etat As Long, mult As Boolean, txtMult As String, cur As Single, ecartSel As Boolean
+    Dim tops() As Single, haut() As Single, visibles() As Boolean, montrerIn() As Boolean, multi() As Boolean
+    Dim yMult() As Single, yGen() As Single, yIn() As Single, textes() As String, ecarts() As Boolean
+    ReDim tops(1 To nF): ReDim haut(1 To nF): ReDim visibles(1 To nF): ReDim montrerIn(1 To nF)
+    ReDim multi(1 To nF): ReDim yMult(1 To nF): ReDim yGen(1 To nF): ReDim yIn(1 To nF)
+    ReDim textes(1 To nF): ReDim ecarts(1 To nF)
     y = yDebut
     For i = 1 To nF
         If fTheme(i) = themeSel Then
-            visibles(i) = ChampVisible(lotSel, i)
-            diffs(i) = EstDifferent(lotSel, i)
+            ' visible si le champ concerne au moins un des lots sélectionnés
+            visibles(i) = False: ecartSel = False
+            For Each v In sel
+                If ChampVisible(CLng(v), i) Then visibles(i) = True
+                If Ecart(CLng(v), i) Then ecartSel = True
+            Next v
             If visibles(i) Then
+                EtatSelection i, etat, mult, txtMult
+                multi(i) = mult: textes(i) = txtMult: ecarts(i) = ecartSel
                 tops(i) = y
-                y = y + HauteurChamp(i, diffs(i)) + 12
+                If fGenre(i) = "M" Then
+                    cur = y + 2 * LH + 4
+                Else
+                    cur = y + 2 * LH + 6
+                    If mult Then yMult(i) = cur: cur = cur + 2 * LH + 2
+                    Select Case fGenre(i)
+                        Case "R"
+                            yGen(i) = cur: cur = cur + 2 * LH + 4
+                            montrerIn(i) = (etat = 1)
+                            If montrerIn(i) Then yIn(i) = cur: cur = cur + LH + 14
+                        Case "C"
+                            yIn(i) = cur: cur = cur + LH + 4
+                        Case Else
+                            montrerIn(i) = True
+                            yIn(i) = cur: cur = cur + LH + 12
+                    End Select
+                End If
+                haut(i) = cur - y + 4
+                y = y + haut(i) + 12
             Else
                 nMasques = nMasques + 1
                 conditions = conditions & IIf(conditions = "", "", ", ") & fCondId(i)
@@ -610,43 +683,62 @@ Private Sub Placer()
         If c.Tag <> "" Then
             p = Split(c.Tag, ";")
             i = CLng(p(0))
-            vis = visibles(i)
-            If p(2) = "D" Then vis = vis And diffs(i)
-            c.Visible = vis
-            If p(1) = "S" Then
-                c.Top = tops(i) + HauteurChamp(i, diffs(i)) + 4
-            Else
-                c.Top = tops(i) + Val(p(1))
-            End If
-            If p(2) = "B" Then
-                c.Height = HauteurChamp(i, diffs(i))
-                If fGenre(i) = "R" Then c.BackColor = IIf(Ecart(lotSel, i), uiOrangeVif, uiBleuStatut)
-            End If
+            c.Visible = visibles(i)
+            Select Case p(1)
+                Case "barre"
+                    c.Top = tops(i): c.Height = haut(i)
+                    If fGenre(i) = "R" Then c.BackColor = IIf(ecarts(i), uiOrangeVif, uiBleuStatut)
+                Case "lib": c.Top = tops(i)
+                Case "st": c.Top = tops(i) + LH + 2
+                Case "mult"
+                    c.Top = yMult(i): c.Visible = visibles(i) And multi(i): c.Caption = textes(i)
+                Case "gen": c.Top = yGen(i)
+                Case "chk": c.Top = yGen(i) - 2
+                Case "in": c.Top = yIn(i): c.Visible = visibles(i) And montrerIn(i)
+                Case "val"
+                    c.Top = yIn(i)
+                    If multi(i) Then c.Caption = "" Else c.Caption = Calcul(lotSel, i)
+                Case "sep": c.Top = tops(i) + haut(i) + 4
+            End Select
         End If
     Next c
     With fraDet.Controls("lblMasques")
         .Top = y
         .Visible = (nMasques > 0)
         .Caption = nMasques & " champ" & IIf(nMasques > 1, "s", "") & " non affiché" & IIf(nMasques > 1, "s", "") & _
-                   " pour ce lot : non concerné" & IIf(nMasques > 1, "s", "") & " au regard de la réponse à " & conditions & "."
+                   IIf(sel.Count > 1, " pour les lots sélectionnés", " pour ce lot") & " : non concerné" & _
+                   IIf(nMasques > 1, "s", "") & " au regard de la réponse à " & conditions & "."
     End With
     fraDet.ScrollHeight = y + LH + 24
 End Sub
 
 ' Événement d'un champ (cChampLot) : appliqué à tous les lots sélectionnés
 Public Sub ChampModifie(ByVal i As Long, ByVal quoi As String)
-    Dim cle As String, ctl As Object, v As Variant, coche As Boolean, valeurSaisie As String
+    Dim cle As String, ctl As Object, chk As Object, v As Variant, coche As Boolean, valeurSaisie As String
+    Dim etat As Long, mult As Boolean, txtMult As String
     If chargement Then Exit Sub
     Set ctl = fraDet.Controls("F" & i & "_in")
     If quoi = "chk" Then
-        coche = CBool(fraDet.Controls("F" & i & "_chk").Value)
+        Set chk = fraDet.Controls("F" & i & "_chk")
+        EtatSelection i, etat, mult, txtMult        ' état avant le clic
+        If etat = -1 Or IsNull(chk.Value) Then
+            ' Case à moitié cochée (une partie des lots différenciés) : le premier clic
+            ' la coche pour tous les lots sélectionnés
+            coche = True
+        Else
+            coche = CBool(chk.Value)
+        End If
+        chargement = True
+        chk.TripleState = False: chk.Value = coche
+        chargement = False
         For Each v In sel
             cle = v & "|" & i
             diff(cle) = coche
             If coche And Not vals.Exists(cle) Then vals(cle) = fGeneral(i)
         Next v
+        EtatSelection i, etat, mult, txtMult
         chargement = True
-        If coche Then ctl.Value = vals(lotSel & "|" & i) Else ctl.Value = fGeneral(i)
+        If mult Then ctl.Value = "" Else ctl.Value = Valeur(lotSel, i)
         chargement = False
     Else
         valeurSaisie = CStr(ctl.Value)
@@ -654,18 +746,9 @@ Public Sub ChampModifie(ByVal i As Long, ByVal quoi As String)
             vals(v & "|" & i) = valeurSaisie
         Next v
     End If
-    MajCalculs
     Placer
     MajLignesSelection
     If i = 1 Then fraDet.Controls("lblLot").Caption = TitreSelection()
-End Sub
-
-Private Sub MajCalculs()
-    Dim i As Long
-    On Error Resume Next
-    For i = 1 To nF
-        If fTheme(i) = themeSel And fGenre(i) = "C" Then fraDet.Controls("F" & i & "_val").Caption = Calcul(lotSel, i)
-    Next i
 End Sub
 
 ' Vue tableau : une ligne par lot (lots affichés dans la liste), une colonne par
