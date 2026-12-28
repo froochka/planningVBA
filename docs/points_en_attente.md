@@ -97,3 +97,8 @@ Points listés au fur et à mesure de leur examen avec l'utilisateur.
 
 - [x] Bouton « Concerné » (fait le 23/12/2026, version simple validée par l'utilisateur) : sur une question masquée par la matrice ou par ses propres conditions, le bouton « Non concerné » devient « Concerné » ; la question redevient visible et modifiable, toujours **spécifique à l'offre** (pas de comparaison au standard, pas de justification), vide tant que l'acheteur n'a pas répondu ; ses questions filles en tiennent compte. « Non concerné » la remet masquée (réponse conservée). Pas de forçage quand c'est la rubrique qui est non concernée. Enregistré dans la colonne `concerne_force` du DCO (anciens DCO : colonne ajoutée sans message).
 - [ ] Bouton « Concerné », suite possible (non demandée) : remontée au CDP de la liste des questions rendues concernées (écran Revue ou exports, itération 9), pour corriger le paramétrage dans l'administration. L'information est déjà enregistrée dans le DCO.
+
+## Nouvel écran « Détail des lots » (analyse du 28/12/2026)
+
+- [ ] Proposition restée sans réponse : enregistrer l'analyse de l'onglet « 10-Détail_Lots » et de la macro `MettreAJourAllotissement` dans `docs/analyse_detail_lots.md`.
+- [ ] Proposition restée sans réponse : tableau Excel de rapprochement à valider avec le CDP (une ligne par colonne de l'onglet : en-tête, question recopiée de la ligne 5, question « renvoi vers l'annexe » qui s'y rattache).
