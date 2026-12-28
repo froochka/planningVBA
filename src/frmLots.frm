@@ -104,7 +104,6 @@ Private Sub Construire()
 
     lotSel = 1: themeSel = 0
     ConstruireListeLots
-    tsTheme.Value = 0                                ' déclenche ConstruireDetail
     ConstruireDetail
 End Sub
 
@@ -284,6 +283,7 @@ End Function
 ' -----------------------------------------------------------------------------
 Private Sub ConstruireListeLots()
     Dim k As Long, y As Single, w As Single, h As Single, ligne As cClicLigne, c As Object
+    LibererLots                                      ' avant d'effacer les contrôles qu'elles écoutent
     fraLots.Controls.Clear
     Set lignes = New Collection
     w = fraLots.InsideWidth - 4
@@ -341,6 +341,7 @@ End Sub
 ' -----------------------------------------------------------------------------
 Private Sub ConstruireDetail()
     chargement = True
+    LibererChamps                                    ' avant d'effacer les contrôles qu'ils écoutent
     fraDet.Controls.Clear
     Set champs = New Collection
     fraDet.ScrollTop = 0
@@ -591,4 +592,34 @@ End Sub
 
 Private Sub btnFermer_Click()
     Unload Me
+End Sub
+
+' Les objets d'événements (cClicLigne, cChampLot) gardent une référence aux
+' contrôles et au formulaire : on les libère avant d'effacer un cadre (sinon
+' Controls.Clear échoue), et à la fermeture
+Private Sub LibererLots()
+    Dim i As Long
+    If lignes Is Nothing Then Exit Sub
+    For i = lignes.Count To 1 Step -1
+        Set lignes(i).Formulaire = Nothing
+        Set lignes(i).Zone = Nothing
+        lignes.Remove i
+    Next i
+End Sub
+
+Private Sub LibererChamps()
+    Dim i As Long
+    If champs Is Nothing Then Exit Sub
+    For i = champs.Count To 1 Step -1
+        Set champs(i).Formulaire = Nothing
+        Set champs(i).Chk = Nothing
+        Set champs(i).Cbo = Nothing
+        Set champs(i).Txt = Nothing
+        champs.Remove i
+    Next i
+End Sub
+
+Private Sub UserForm_Terminate()
+    LibererChamps
+    LibererLots
 End Sub
