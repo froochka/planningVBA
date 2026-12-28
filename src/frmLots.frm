@@ -109,7 +109,9 @@ Private Sub Construire()
     chkEcarts.Caption = "Lots différents de l'Élaboration seulement"
     chkEcarts.BackStyle = 0
     Set lstLots = UIListe(Me, "lstLots", M, y + 22 + 3 * LH + 24, wL, _
-                          yBas - 2 * LH - 34 - (y + 22 + 3 * LH + 24), "55 pt;" & CLng(wL - 125) & " pt;50 pt")
+                          yBas - 2 * LH - 34 - (y + 22 + 3 * LH + 24), "50 pt;" & CLng(wL - 150) & " pt;55 pt")
+    ' Largeur des colonnes inférieure à la place disponible (barre de défilement
+    ' comprise) : sinon une barre horizontale apparaît et cache la dernière ligne
     lstLots.MultiSelect = 2                          ' étendue : Ctrl + clic, Maj + clic
     lstLots.ControlTipText = "Ctrl + clic ou Maj + clic : plusieurs lots (saisie groupée)"
     UILbl Me, "lblPlage", "Sélectionner les lots :", M, yBas - 2 * LH - 22, 130, LH, False, -1, uiGris
