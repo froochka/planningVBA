@@ -37,7 +37,7 @@ Hors périmètre (feuilles non reprises dans SGO) : 10-Entreprises sourcées, 10
 - [x] Lignes 31 et 32 du fichier : « Rétablir le standard » (fait le 16/11/2026) et justification remontée (fait le 12/11/2026). Les lignes suivantes ont été reprises dans « REMARQUES_TEST_DCO.pdf » (16/11/2026).
 - [ ] Onglet « Standards » de l'écran de saisie : à garder pendant le développement, **à retirer en production**.
 - [x] Zone « Comparaison avec l'offre précédente » : tranchée par le CDP le 12/11/2026 (questions spécifiques : Identique par défaut / Différente ; questions avec standard : Non concerné par défaut / Identique / Différente ; mention « (justifier la différence dans l'onglet Commentaire) » à côté de « Différente » ; rappel si le commentaire est vide).
-- [ ] Pas de copie de sauvegarde quand le DCO est sur le Bureau : le CDP doit confirmer s'il a vu le message « Pas de copie de sauvegarde » (Bureau synchronisé avec OneDrive ?).
+- [x] Pas de copie de sauvegarde quand le DCO est sur le Bureau : réglé avec le CDP (28/12/2026) : il a vu le message ; l'utilisateur lui a expliqué que sur OneDrive, SharePoint et autres dossiers synchronisés, la copie de sauvegarde n'a pas lieu d'être.
 
 ## Remarques du CDP « REMARQUES_TEST_DCO.pdf » (16/11/2026, testé sur la version 0.7)
 
@@ -64,7 +64,7 @@ Hors périmètre (feuilles non reprises dans SGO) : 10-Entreprises sourcées, 10
 - [x] Légende « non concerné (réponse) » : remplacée par la décision du 07/12/2026 (remarques V9, points 4 et 7) : on garde l'icône « – » pour le Non concerné de l'acheteur.
 - [ ] Atelier : questions avec un lien vers un autre onglet Excel (cartographie ORECA, annexes).
 - [x] El73 : « Autres » présent (02/12/2026, référentiel version 4).
-- [ ] Chapitre 05 Garantie (El445) : la matrice dit « Non, ce chapitre est non applicable » pour **tous** les univers DAI ; en 0.9 le chapitre est fermé par défaut et s'ouvre si l'acheteur répond « Oui » à El445. Question au CDP : est-ce le comportement voulu, ou faut-il corriger la matrice (El445 = « Oui » par défaut pour DAI / Matériel et Prestations) ?
+- [ ] Chapitre 05 Garantie (El445) : la matrice dit « Non, ce chapitre est non applicable » pour **tous** les univers DAI ; en 0.9 le chapitre est fermé par défaut et s'ouvre si l'acheteur répond « Oui » à El445. Question au CDP : est-ce le comportement voulu, ou faut-il corriger la matrice (El445 = « Oui » par défaut pour DAI / Matériel et Prestations) ? **Avis de l'utilisateur (28/12/2026) : comportement normal, à reconfirmer avec le CDP.**
 - [ ] Bloc « Justification » : quand le texte est effacé après retour au standard, il reste visible jusqu'à l'action suivante (choix de l'utilisateur, 25/11/2026). Option possible si le CDP le demande : le masquer dès qu'on quitte la zone.
 - [ ] PreparerVersionTest : comparer la version du référentiel du classeur (R_Version) à celle de `referentiel\R_Version.csv` et refuser de générer la copie si elles diffèrent (copie CDP du 25/11 générée avec le référentiel version 1).
 
